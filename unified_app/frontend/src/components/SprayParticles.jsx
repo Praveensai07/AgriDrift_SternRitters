@@ -141,11 +141,14 @@ export default function SprayParticles({
     const st = droneStateRef.current;
     const nozzle = getNozzleSpec(nozzleType);
 
+    const livePressure = Number.isFinite(st.livePressureBar) ? st.livePressureBar : sprayPressureBar;
+    const liveEmitMult = Number.isFinite(st.liveEmitMultiplier) ? st.liveEmitMultiplier : 1.0;
+
     const { vx: wx, vz: wz } = windVectorXZ(windSpeed, windDirection);
     const kEvap = evaporationConstantM2S(humidity);
-    const vmdUm = estimateVmdUm(nozzle, sprayPressureBar);
-    const vExit = nozzleExitVelocityMs(sprayPressureBar);
-    const coneHalfRad = ((effectiveConeAngleDeg(nozzle, sprayPressureBar) * 0.5) * Math.PI) / 180;
+    const vmdUm = estimateVmdUm(nozzle, livePressure);
+    const vExit = nozzleExitVelocityMs(livePressure);
+    const coneHalfRad = ((effectiveConeAngleDeg(nozzle, livePressure) * 0.5) * Math.PI) / 180;
     const halfField = FIELD_SIZE_M / 2;
     const halfDomain = DOMAIN_SIZE_M / 2;
     const landingY = Math.min(canopyHeight * 0.45, Math.max(0.06, droneHeight - 0.5));
@@ -184,7 +187,7 @@ export default function SprayParticles({
 
     // 1. Emit new droplets when actively spraying & permitted by safety
     if (isSpraying && safetyStatus !== 'STOPPED') {
-      const emitRate = Math.min(820, maxP * 0.48); // droplets/sec
+      const emitRate = Math.min(960, maxP * 0.48 * Math.max(0.15, liveEmitMult)); // droplets/sec scaled by cell profile
       sim.emitAccum += emitRate * dt;
       const toEmit = Math.floor(sim.emitAccum);
       sim.emitAccum -= toEmit;
@@ -449,6 +452,14 @@ export default function SprayParticles({
         cvPct: Math.round(cvPct * 10) / 10,
         coveragePct: Math.round(coveragePct * 10) / 10,
         swathProfile,
+        liveCell: st.activeCell || null,
+        livePressureBar: Number.isFinite(st.livePressureBar) ? st.livePressureBar : sprayPressureBar,
+        liveBasePitchDeg: Number.isFinite(st.liveBasePitchDeg) ? st.liveBasePitchDeg : sprayAngleDeg,
+        liveWindCompPitchDeg: Number.isFinite(st.liveWindCompPitchDeg) ? st.liveWindCompPitchDeg : 0,
+        liveAngleDeg: Number.isFinite(st.liveAngleDeg) ? st.liveAngleDeg : sprayAngleDeg,
+        liveYawDeg: Number.isFinite(st.liveYawDeg) ? st.liveYawDeg : sprayYawDeg,
+        liveDisplacementM: Number.isFinite(st.liveDisplacementM) ? st.liveDisplacementM : 0,
+        liveWindFactor: Number.isFinite(st.liveWindFactor) ? st.liveWindFactor : 1.0,
       });
     }
   });

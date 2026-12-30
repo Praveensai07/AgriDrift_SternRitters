@@ -3,8 +3,12 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import {
+  getNozzleSpec,
   nozzleDirectionUnit,
-  computeCompensatedNozzleAim,
+  computeTrajectoryCompensation,
+  effectiveConeAngleDeg,
+  getCellAtWorldXZ,
+  getCellSprayProfile,
 } from '../utils/sprayPhysics.js';
 
 const ARM_ANGLES = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
@@ -26,6 +30,9 @@ export default function Drone({
   nozzleType = 'flat_fan_11002',
   canopyHeight = 0.85,
   autoCompensate = true,
+  autoCellAware = true,
+  activeFieldGrid = null,
+  cellControlPlan = null,
   isSpraying,
   isPaused,
   safetyStatus,
@@ -37,6 +44,11 @@ export default function Drone({
   const rootRef = useRef();
   const rotorRefs = useRef([]);
   const nozzleGimbalRef = useRef();
+  const coneGroupRef = useRef();
+  const coneMeshRef = useRef();
+  const coneMatRef = useRef();
+  const coneQuatRef = useRef(new THREE.Quaternion());
+  const coneDirVec = useRef(new THREE.Vector3(0, -1, 0));
   const currentWorldQuat = useRef(new THREE.Quaternion());
   const desiredWorldQuat = useRef(new THREE.Quaternion());
   const parentInvQuat = useRef(new THREE.Quaternion());
@@ -122,32 +134,109 @@ export default function Drone({
       }
     }
 
-    // Smooth 2-axis world-space quaternion gimbal tracking of spray axis
-    // Compensates for fuselage pitch/roll so the nozzle always points into wind & onto target
+    // Smooth 2-axis world-space quaternion gimbal tracking + cell-aware spray control
     if (nozzleGimbalRef.current && rootRef.current) {
+      const nozzle = getNozzleSpec(nozzleType);
+      const cell = getCellAtWorldXZ(activeFieldGrid, st.x, st.z);
+      st.activeCell = cell;
+
       let dir;
       let liveAngle = targetAngleDeg;
       let liveYaw = targetYawDeg;
+      let livePressure = sprayPressureBar;
+      let liveBasePitch = 0;
+      let liveWindCompPitch = 0;
+      let liveDispM = 0;
+      let liveWindFactor = 1.0 + 0.08 * windSpeed;
+      let liveEmitMult = 1.0;
+      let liveConeOpacity = 0.14;
+      let liveConeScale = 1.0;
 
-      if (mode === 'agridrift_ai' && autoCompensate) {
-        const aim = computeCompensatedNozzleAim({
-          droneX: st.x,
-          droneY: st.y,
-          droneZ: st.z,
-          droneVx: st.vx,
-          droneVz: st.vz,
-          windSpeed,
-          windDirection,
-          humidity,
-          nozzleType,
-          pressureBar: sprayPressureBar,
-          canopyHeight,
-          maxTiltDeg: 82.0,
-        });
-        dir = aim;
-        liveAngle = aim.angleDeg;
-        liveYaw = aim.yawDeg;
+      if (mode === 'agridrift_ai' && autoCompensate && autoCellAware) {
+        // Prefer Python-computed cell control plan when available; fallback to local JS physics
+        let targetPressure;
+        let targetBasePitch;
+        let targetEmitMult;
+        let targetConeOpacity;
+        let targetConeScale;
+        let pyCell = null;
+
+        if (cellControlPlan?.cellsMap && cell) {
+          pyCell = cellControlPlan.cellsMap.get(`${cell.row}_${cell.col}`) || null;
+        }
+
+        if (pyCell) {
+          targetPressure = pyCell.target_pressure;
+          targetBasePitch = pyCell.base_pitch_deg;
+          targetEmitMult = pyCell.emit_multiplier;
+          targetConeOpacity = pyCell.cone_opacity;
+          targetConeScale = pyCell.cone_scale;
+        } else {
+          const profile = getCellSprayProfile(cell, nozzle, sprayPressureBar);
+          targetPressure = profile.targetPressure;
+          targetBasePitch = profile.basePitchDeg;
+          targetEmitMult = profile.emitMultiplier;
+          targetConeOpacity = profile.coneOpacity;
+          targetConeScale = profile.coneScale;
+        }
+
+        const lerpRate = isPaused ? 1.0 : Math.min(1.0, dt * 4.5);
+
+        // Smoothly ramp pump pressure & base pitch between Weed / Normal / Dense cells
+        if (!Number.isFinite(st.livePressureBar)) st.livePressureBar = targetPressure;
+        if (!Number.isFinite(st.liveBasePitchDeg)) st.liveBasePitchDeg = targetBasePitch;
+        if (!Number.isFinite(st.liveEmitMultiplier)) st.liveEmitMultiplier = targetEmitMult;
+        if (!Number.isFinite(st.liveConeOpacity)) st.liveConeOpacity = targetConeOpacity;
+        if (!Number.isFinite(st.liveConeScale)) st.liveConeScale = targetConeScale;
+
+        st.livePressureBar += (targetPressure - st.livePressureBar) * lerpRate;
+        st.liveBasePitchDeg += (targetBasePitch - st.liveBasePitchDeg) * lerpRate;
+        st.liveEmitMultiplier += (targetEmitMult - st.liveEmitMultiplier) * lerpRate;
+        st.liveConeOpacity += (targetConeOpacity - st.liveConeOpacity) * lerpRate;
+        st.liveConeScale += (targetConeScale - st.liveConeScale) * lerpRate;
+
+        livePressure = st.livePressureBar;
+        liveBasePitch = st.liveBasePitchDeg;
+        liveEmitMult = st.liveEmitMultiplier;
+        liveConeOpacity = st.liveConeOpacity;
+        liveConeScale = st.liveConeScale;
+
+        if (pyCell) {
+          liveAngle = pyCell.final_pitch_deg;
+          liveWindCompPitch = pyCell.wind_comp_pitch_deg;
+          liveYaw = pyCell.yaw_deg;
+          liveDispM = pyCell.displacement_m;
+          liveWindFactor = pyCell.wind_speed_factor;
+          dir = nozzleDirectionUnit(liveAngle, liveYaw);
+        } else {
+          const aim = computeTrajectoryCompensation({
+            droneX: st.x,
+            droneY: st.y,
+            droneZ: st.z,
+            droneVx: st.vx,
+            droneVz: st.vz,
+            windSpeed,
+            windDirection,
+            humidity,
+            nozzleType,
+            pressureBar: livePressure,
+            canopyHeight,
+            cellBasePitchDeg: liveBasePitch,
+            maxTiltDeg: 82.0,
+          });
+          dir = aim;
+          liveAngle = aim.finalPitchDeg;
+          liveWindCompPitch = aim.windCompPitchDeg;
+          liveYaw = aim.yawDeg;
+          liveDispM = aim.displacementM;
+          liveWindFactor = aim.windSpeedFactor;
+        }
       } else {
+        st.livePressureBar = sprayPressureBar;
+        st.liveBasePitchDeg = targetAngleDeg;
+        st.liveEmitMultiplier = 1.0;
+        st.liveConeOpacity = 0.14;
+        st.liveConeScale = 1.0;
         dir = nozzleDirectionUnit(targetAngleDeg, targetYawDeg);
       }
 
@@ -167,6 +256,33 @@ export default function Drone({
       st.nozzleDirZ = targetDirVec.current.z;
       st.liveAngleDeg = liveAngle;
       st.liveYawDeg = liveYaw;
+      st.liveBasePitchDeg = liveBasePitch;
+      st.liveWindCompPitchDeg = liveWindCompPitch;
+      st.liveDisplacementM = liveDispM;
+      st.liveWindFactor = liveWindFactor;
+      st.livePressureBar = livePressure;
+      st.liveEmitMultiplier = liveEmitMult;
+
+      // Keep spray cone gently tilted directly below the drone (max 10° visual tilt)
+      if (coneGroupRef.current) {
+        const gentleTiltDeg = Math.min(10.0, liveAngle * 0.16);
+        const coneDir = nozzleDirectionUnit(gentleTiltDeg, liveYaw);
+        coneDirVec.current.set(coneDir.x, coneDir.y, coneDir.z).normalize();
+        coneQuatRef.current.setFromUnitVectors(DOWN_VEC, coneDirVec.current);
+        coneGroupRef.current.quaternion.copy(parentInvQuat.current).multiply(coneQuatRef.current);
+      }
+
+      // Dynamically resize & fade the spray cone to match cell profile & live pressure
+      if (coneMeshRef.current && coneMatRef.current) {
+        const dynConeDeg = effectiveConeAngleDeg(nozzle, Math.max(0.5, livePressure));
+        const baseRad = Math.max(0.25, Math.tan(((dynConeDeg * 0.5) * Math.PI) / 180) * coneLength);
+        const targetRad = baseRad * liveConeScale;
+        const scaleR = Math.max(0.25, targetRad / Math.max(0.1, coneRadius));
+        coneMeshRef.current.scale.set(scaleR, 1, scaleR);
+        coneMatRef.current.opacity = liveConeOpacity;
+        const cellHex = cell?.type === 'Weed' ? '#f59e0b' : cell?.type === 'Dense' ? '#06b6d4' : '#0ea5e9';
+        coneMatRef.current.color.set(safetyStatus === 'WARNING' ? '#f59e0b' : mode === 'conventional' ? '#64748b' : cellHex);
+      }
 
       // Export exact world-space nozzle tip position (gimbal pivot + rotated brass tip offset)
       gimbalPivotWorld.current.set(0, GIMBAL_OFFSET_Y, 0).applyQuaternion(rootRef.current.quaternion);
@@ -176,7 +292,8 @@ export default function Drone({
       st.nozzleTipZ = st.z + gimbalPivotWorld.current.z + localTipVec.current.z;
 
       if (liveTagRef.current) {
-        liveTagRef.current.textContent = `${mode === 'conventional' ? 'CONV' : 'AI'} · ${liveAngle.toFixed(1)}° · ${sprayPressureBar.toFixed(2)} bar`;
+        const tagMode = mode === 'conventional' ? 'CONV' : autoCellAware && cell ? cell.sprayMode.toUpperCase() : 'AI';
+        liveTagRef.current.textContent = `${tagMode} · ${liveAngle.toFixed(1)}° · ${livePressure.toFixed(2)} bar`;
       }
     }
 
@@ -316,18 +433,21 @@ export default function Drone({
         </mesh>
       </group>
 
-      {/* Direct below-drone cone preview; independent from nozzle gimbal tilt */}
+      {/* Spray Cone anchored directly below the drone with gentle clamped tilt (≤ 10°) */}
       {showCone && isSpraying && safetyStatus !== 'STOPPED' && (
-        <mesh position={[0, -0.72 - coneLength * 0.5, 0]}>
-          <coneGeometry args={[coneRadius, coneLength, 24, 1, true]} />
-          <meshBasicMaterial
-            color={activeSprayColor}
-            transparent
-            opacity={0.14}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
+        <group ref={coneGroupRef} position={[0, -0.62, 0]}>
+          <mesh ref={coneMeshRef} position={[0, -coneLength * 0.5, 0]}>
+            <coneGeometry args={[coneRadius, coneLength, 24, 1, true]} />
+            <meshBasicMaterial
+              ref={coneMatRef}
+              color={activeSprayColor}
+              transparent
+              opacity={0.14}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
       )}
 
       {/* Compact Floating Telemetry Badge */}

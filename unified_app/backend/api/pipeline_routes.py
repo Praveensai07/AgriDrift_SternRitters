@@ -17,6 +17,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 from model_runtime import MODEL_DIR, load_model, predict_outputs
+from simulation.cell_controller import compute_cell_control_plan
 from spray_planner.config import CLASSIFIER_PATH, REGRESSOR_PATH
 from spray_planner.predict import predict_spray_plan
 
@@ -87,6 +88,45 @@ class SprayPlanRequest(BaseModel):
     run_id: str = Field(..., description="32-char hex run_id produced by Model 1")
     prescribed_pesticide_l: float = Field(..., description="Prescribed pesticide per acre in liters (>= 0)")
     available_pesticide_l: float = Field(..., description="Available pesticide in the fixed 16 L tank (0 to 16)")
+
+
+class CellControlPlanRequest(BaseModel):
+    run_id: str | None = Field(default=None, description="Optional 32-char hex run_id")
+    wind_speed: float = Field(default=4.0, ge=0.0, le=30.0)
+    wind_direction: float = Field(default=90.0)
+    drone_height: float = Field(default=3.0, ge=0.5, le=20.0)
+    drone_speed: float = Field(default=3.5, ge=0.0, le=20.0)
+    humidity: float = Field(default=55.0, ge=5.0, le=100.0)
+    nozzle_type: str = Field(default="flat_fan_11002")
+    crop_type: str = Field(default="paddy")
+    growth_stage: str = Field(default="flowering")
+    baseline_pressure: float | None = Field(default=None)
+
+
+@router.post("/api/cell-control-plan")
+def cell_control_plan(req: CellControlPlanRequest):
+    try:
+        run_dir: Path | None = None
+        if req.run_id and _is_valid_run_id(req.run_id.strip()):
+            candidate = RUNS_DIR / req.run_id.strip()
+            if candidate.is_dir():
+                run_dir = candidate
+
+        return compute_cell_control_plan(
+            run_dir=run_dir,
+            wind_speed=req.wind_speed,
+            wind_direction=req.wind_direction,
+            drone_height=req.drone_height,
+            drone_speed=req.drone_speed,
+            humidity=req.humidity,
+            nozzle_type=req.nozzle_type,
+            crop_type=req.crop_type,
+            growth_stage=req.growth_stage,
+            baseline_pressure=req.baseline_pressure,
+        )
+    except Exception as exc:
+        logger.exception("Cell control plan failed")
+        return JSONResponse(status_code=500, content={"error": f"Cell control plan error: {exc}"})
 
 
 @router.post("/api/predict")

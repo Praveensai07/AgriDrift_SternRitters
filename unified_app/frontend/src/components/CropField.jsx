@@ -56,7 +56,7 @@ export default function CropField({
   showGrid = true,
   isPaused = false,
   activeRunId = null,
-  sprayPlan = null,
+  activeFieldGrid = null,
 }) {
   const instRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -187,47 +187,32 @@ export default function CropField({
     return () => targetBorderObj.material.dispose();
   }, [targetBorderObj]);
 
-  // Map spray_plan.json cells into a lookup by (row, col)
-  const cellLookup = useMemo(() => {
-    if (!sprayPlan?.cells || !Array.isArray(sprayPlan.cells)) return null;
-    const rows = sprayPlan.grid_rows || 10;
-    const cols = sprayPlan.grid_cols || 10;
-    const map = new Map();
-    for (const cell of sprayPlan.cells) {
-      map.set(`${cell.row}_${cell.col}`, cell);
-    }
-    return { rows, cols, map };
-  }, [sprayPlan]);
-
-  // Initial instance color variation (healthy crop vs. weedy rice from spray_plan.json when active)
+  // Initial instance color variation (healthy crop vs. weedy rice from Model 2 or Model 1 grid)
   useEffect(() => {
     const mesh = instRef.current;
     if (!mesh) return;
     const base = new THREE.Color(cropColor);
-    const healthyHigh = new THREE.Color('#2d6a4f');
-    const healthyMed = new THREE.Color('#74a857');
-    const weedyLow = new THREE.Color('#e29a2b');
-    const weedyHeavy = new THREE.Color('#d63b3b');
+    const denseColor = new THREE.Color('#206040');
+    const normalColor = new THREE.Color('#6da84e');
+    const weedColor = new THREE.Color('#e0642b');
     const tmp = new THREE.Color();
     const half = FIELD_SIZE_M / 2;
 
+    const hasData = activeFieldGrid && activeFieldGrid.cellsMap && activeFieldGrid.cellsMap.size > 0;
     for (let i = 0; i < cropLayout.length; i++) {
       const f = 0.86 + ((i * 37) % 100) / 360;
-      if (cellLookup) {
+      if (hasData) {
         const it = cropLayout[i];
-        const col = Math.min(cellLookup.cols - 1, Math.max(0, Math.floor(((it.x + half) / FIELD_SIZE_M) * cellLookup.cols)));
-        const row = Math.min(cellLookup.rows - 1, Math.max(0, Math.floor(((it.z + half) / FIELD_SIZE_M) * cellLookup.rows)));
-        const cell = cellLookup.map.get(`${row}_${col}`);
+        const col = Math.min(activeFieldGrid.cols - 1, Math.max(0, Math.floor(((it.x + half) / FIELD_SIZE_M) * activeFieldGrid.cols)));
+        const row = Math.min(activeFieldGrid.rows - 1, Math.max(0, Math.floor(((it.z + half) / FIELD_SIZE_M) * activeFieldGrid.rows)));
+        const cell = activeFieldGrid.cellsMap.get(`${row}_${col}`);
         if (cell) {
-          const wf = Number(cell.weed_fraction || 0);
-          if (cell.final_label === 'NO_SPRAY' || wf >= 0.6) {
-            tmp.copy(weedyHeavy).multiplyScalar(0.9 + (i % 17) * 0.012);
-          } else if (cell.final_label === 'LOW_SPRAY' || wf >= 0.35) {
-            tmp.copy(weedyLow).multiplyScalar(0.9 + (i % 17) * 0.012);
-          } else if (cell.final_label === 'MEDIUM_SPRAY') {
-            tmp.copy(healthyMed).multiplyScalar(0.88 + (i % 17) * 0.014);
+          if (cell.type === 'Weed') {
+            tmp.copy(weedColor).multiplyScalar(0.88 + (i % 17) * 0.012);
+          } else if (cell.type === 'Dense') {
+            tmp.copy(denseColor).multiplyScalar(0.9 + (i % 17) * 0.014);
           } else {
-            tmp.copy(healthyHigh).multiplyScalar(0.9 + (i % 17) * 0.014);
+            tmp.copy(normalColor).multiplyScalar(0.9 + (i % 17) * 0.014);
           }
           mesh.setColorAt(i, tmp);
           continue;
@@ -237,7 +222,7 @@ export default function CropField({
       mesh.setColorAt(i, tmp);
     }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [cropColor, cropLayout, cellLookup]);
+  }, [cropColor, cropLayout, activeFieldGrid]);
 
   useFrame((_, rawDelta) => {
     const mesh = instRef.current;

@@ -52,10 +52,11 @@ function nozzleForWind(preferredNozzleId, windSpeedMs) {
   return LOW_DRIFT_NOZZLE_ID;
 }
 
-export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
+export default function Dashboard({ activeRunId = null, sprayPlan = null, weedResult = null }) {
   const [params, setParams] = useState(DEFAULT_PARAMS);
   const [mode, setMode] = useState('agridrift_ai'); // 'agridrift_ai' | 'conventional'
   const [autoPredict, setAutoPredict] = useState(true);
+  const [autoCellAware, setAutoCellAware] = useState(true);
   const [autoNozzle, setAutoNozzle] = useState(true);
   const [manualOverride, setManualOverride] = useState(false);
   const [manualAngle, setManualAngle] = useState(18.0);
@@ -83,9 +84,56 @@ export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
   const [liveTelemetry, setLiveTelemetry] = useState(null);
   const [comparisonData, setComparisonData] = useState(null);
   const [isComparing, setIsComparing] = useState(false);
+  const [cellControlPlan, setCellControlPlan] = useState(null);
 
   const debounceRef = useRef(null);
   const preferredNozzleRef = useRef(DEFAULT_PARAMS.nozzle_type);
+
+  // Fetch Python-computed per-cell spray & wind-compensation lookup table
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.getCellControlPlan({
+          run_id: activeRunId || null,
+          wind_speed: params.wind_speed,
+          wind_direction: params.wind_direction,
+          drone_height: params.drone_height,
+          drone_speed: params.drone_speed,
+          humidity: params.humidity,
+          nozzle_type: params.nozzle_type,
+          crop_type: params.crop_type,
+          growth_stage: params.growth_stage,
+          baseline_pressure: prediction?.spray_pressure ?? null,
+        });
+        if (!cancelled && res && Array.isArray(res.cells)) {
+          const cellsMap = new Map();
+          for (const c of res.cells) {
+            cellsMap.set(`${c.row}_${c.col}`, c);
+          }
+          setCellControlPlan({ ...res, cellsMap });
+        }
+      } catch {
+        if (!cancelled) setCellControlPlan(null);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    activeRunId,
+    sprayPlan,
+    params.wind_speed,
+    params.wind_direction,
+    params.drone_height,
+    params.drone_speed,
+    params.humidity,
+    params.nozzle_type,
+    params.crop_type,
+    params.growth_stage,
+    prediction?.spray_pressure,
+  ]);
 
   // Probe backend health & model metadata on mount
   useEffect(() => {
@@ -482,6 +530,8 @@ export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
           onChangeManualPressure={setManualPressure}
           autoPredict={autoPredict}
           onToggleAutoPredict={setAutoPredict}
+          autoCellAware={autoCellAware}
+          onToggleAutoCellAware={setAutoCellAware}
           autoNozzle={autoNozzle}
           onToggleAutoNozzle={handleToggleAutoNozzle}
           showGrid={showGrid}
@@ -503,6 +553,7 @@ export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
           effectivePressure={effectivePressure}
           coneAngleDeg={coneAngleDeg}
           autoCompensate={autoCompensate}
+          autoCellAware={autoCellAware}
           isSpraying={isSpraying && safetyStatus !== 'STOPPED'}
           isPaused={isPaused}
           safetyStatus={safetyStatus}
@@ -516,6 +567,8 @@ export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
           onTelemetry={setLiveTelemetry}
           activeRunId={activeRunId}
           sprayPlan={sprayPlan}
+          weedResult={weedResult}
+          cellControlPlan={cellControlPlan}
         />
 
         {/* RIGHT PANEL: Telemetry, Predictions & Safety Validation */}
@@ -527,46 +580,109 @@ export default function Dashboard({ activeRunId = null, sprayPlan = null }) {
           </div>
 
           <div className="panel-body side-scroll">
-            {/* Hero Outputs */}
-            <div className="metric-hero-grid">
-              <div className="metric-card highlight">
-                <div className="metric-label">Spray Pitch</div>
-                <div className="metric-value">
-                  {effectiveAngle.toFixed(1)}
-                  <span className="metric-unit">°</span>
-                </div>
-                <div className="control-hint">
-                  {mode === 'conventional' ? 'Fixed vertical' : manualOverride ? 'Manual override' : 'Into-wind tilt'}
-                </div>
-              </div>
-              <div className="metric-card highlight">
-                <div className="metric-label">Spray Pressure</div>
-                <div className="metric-value">
-                  {effectivePressure.toFixed(2)}
-                  <span className="metric-unit">bar</span>
-                </div>
-                <div className="control-hint">
-                  Band: {nozzle.pressure_min_bar}–{nozzle.pressure_max_bar} bar
-                </div>
-              </div>
-            </div>
+            {/* Hero Outputs (live cell-aware & wind-compensated when active) */}
+            {(() => {
+              const useLive = autoCellAware && autoCompensate && liveTelemetry?.livePressureBar != null;
+              const dispPitch = useLive ? liveTelemetry.liveAngleDeg : effectiveAngle;
+              const dispPressure = useLive ? liveTelemetry.livePressureBar : effectivePressure;
+              const dispYaw = useLive ? liveTelemetry.liveYawDeg : effectiveYaw;
+              const dispBasePitch = useLive ? liveTelemetry.liveBasePitchDeg : 0;
+              const dispWindComp = useLive ? liveTelemetry.liveWindCompPitchDeg : 0;
+              const dispMeters = useLive ? liveTelemetry.liveDisplacementM : 0;
+              const dispWindFactor = useLive ? liveTelemetry.liveWindFactor : 1.0 + 0.08 * params.wind_speed;
+              const cell = liveTelemetry?.liveCell;
+              const fieldSourceLabel = sprayPlan?.cells?.length
+                ? 'Model 2 (spray_plan.json)'
+                : weedResult?.density_grid?.cells?.length
+                ? 'Model 1 (results.json)'
+                : 'Synthetic Baseline';
+              const cellColor =
+                cell?.type === 'Weed' ? '#c2410c' : cell?.type === 'Dense' ? '#0e7490' : '#15803d';
 
-            <div className="metric-hero-grid">
-              <div className="metric-card">
-                <div className="metric-label">Gimbal Yaw</div>
-                <div className="metric-value sm">
-                  {effectiveYaw.toFixed(0)}°
-                  <span className="metric-unit">cw N</span>
-                </div>
-              </div>
-              <div className="metric-card">
-                <div className="metric-label">Flow / VMD</div>
-                <div className="metric-value sm">
-                  {activeFlowLpm.toFixed(2)}
-                  <span className="metric-unit">L/m · {Math.round(activeVmdUm)}µm</span>
-                </div>
-              </div>
-            </div>
+              return (
+                <>
+                  <div className="metric-hero-grid">
+                    <div className="metric-card highlight">
+                      <div className="metric-label">Spray Pitch</div>
+                      <div className="metric-value">
+                        {dispPitch.toFixed(1)}
+                        <span className="metric-unit">°</span>
+                      </div>
+                      <div className="control-hint">
+                        {useLive
+                          ? `Base ${dispBasePitch.toFixed(1)}° + Wind ${dispWindComp.toFixed(1)}°`
+                          : mode === 'conventional'
+                          ? 'Fixed vertical'
+                          : manualOverride
+                          ? 'Manual override'
+                          : 'Into-wind tilt'}
+                      </div>
+                    </div>
+                    <div className="metric-card highlight">
+                      <div className="metric-label">Spray Pressure</div>
+                      <div className="metric-value">
+                        {dispPressure.toFixed(2)}
+                        <span className="metric-unit">bar</span>
+                      </div>
+                      <div className="control-hint">
+                        Band: {nozzle.pressure_min_bar}–{nozzle.pressure_max_bar} bar
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="metric-hero-grid">
+                    <div className="metric-card">
+                      <div className="metric-label">Gimbal Yaw</div>
+                      <div className="metric-value sm">
+                        {dispYaw.toFixed(0)}°
+                        <span className="metric-unit">cw N</span>
+                      </div>
+                    </div>
+                    <div className="metric-card">
+                      <div className="metric-label">Traj. Disp.</div>
+                      <div className="metric-value sm">
+                        {dispMeters.toFixed(2)}
+                        <span className="metric-unit">m · ×{dispWindFactor.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="metric-hero-grid">
+                    <div className="metric-card">
+                      <div className="metric-label">Active Cell</div>
+                      <div className="metric-value sm" style={{ color: cellColor }}>
+                        {cell ? `R${cell.row}C${cell.col} · ${cell.type}` : '—'}
+                      </div>
+                      <div className="control-hint">
+                        {cell ? cell.sprayMode : 'Awaiting pass'}
+                      </div>
+                    </div>
+                    <div className="metric-card">
+                      <div className="metric-label">Flow / VMD</div>
+                      <div className="metric-value sm">
+                        {activeFlowLpm.toFixed(2)}
+                        <span className="metric-unit">L/m · {Math.round(activeVmdUm)}µm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="kv-list" style={{ marginBottom: 6 }}>
+                    <div className="kv-row">
+                      <span className="kv-key">Field Data Source</span>
+                      <span className="kv-val" style={{ fontSize: 10 }}>
+                        {fieldSourceLabel}
+                      </span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="kv-key">Control Engine</span>
+                      <span className="kv-val" style={{ fontSize: 10 }}>
+                        {cellControlPlan ? 'Python (/api/cell-control-plan)' : 'Offline JS Fallback'}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Live Environment & Status Readouts */}
             <div className="kv-list">

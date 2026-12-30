@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, Component } from 'react';
+import React, { useRef, useEffect, useState, useMemo, Component } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import CropField from './CropField.jsx';
 import WindIndicator from './WindIndicator.jsx';
 import SprayParticles from './SprayParticles.jsx';
 import DepositionHeatmap from './DepositionHeatmap.jsx';
-import { CROP_CATALOG, HEATMAP_RES, buildFlightPath } from '../utils/sprayPhysics.js';
+import { CROP_CATALOG, HEATMAP_RES, buildFlightPath, buildActiveFieldGrid } from '../utils/sprayPhysics.js';
 
 class SceneErrorBoundary extends Component {
   constructor(props) {
@@ -150,6 +150,7 @@ export default function DroneScene({
   effectivePressure,
   coneAngleDeg,
   autoCompensate,
+  autoCellAware = true,
   isSpraying,
   isPaused,
   safetyStatus,
@@ -163,10 +164,16 @@ export default function DroneScene({
   onTelemetry,
   activeRunId = null,
   sprayPlan = null,
+  weedResult = null,
+  cellControlPlan = null,
 }) {
   const [preset, setPreset] = useState('perspective');
   const [presetSeq, setPresetSeq] = useState(0);
   const controlsRef = useRef();
+  const activeFieldGrid = useMemo(
+    () => buildActiveFieldGrid({ sprayPlan, weedResult }),
+    [sprayPlan, weedResult]
+  );
 
   const initialPts = buildFlightPath(params.drone_height);
   const droneStateRef = useRef({
@@ -297,7 +304,7 @@ export default function DroneScene({
               showGrid={showGrid}
               isPaused={isPaused}
               activeRunId={activeRunId}
-              sprayPlan={sprayPlan}
+              activeFieldGrid={activeFieldGrid}
             />
 
             <WindIndicator
@@ -321,6 +328,9 @@ export default function DroneScene({
               nozzleType={params.nozzle_type}
               canopyHeight={canopyHeight}
               autoCompensate={autoCompensate}
+              autoCellAware={autoCellAware}
+              activeFieldGrid={activeFieldGrid}
+              cellControlPlan={cellControlPlan}
               isSpraying={isSpraying}
               isPaused={isPaused}
               safetyStatus={safetyStatus}

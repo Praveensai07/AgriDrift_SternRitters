@@ -307,6 +307,265 @@ export function computeCompensatedNozzleAim({
   };
 }
 
+/**
+ * Normalize either Model 2 (spray_plan.json, 10x10) or Model 1 (results.json, 5x5 density_grid)
+ * into a unified grid structure for real-time 3D cell-aware spray control.
+ *
+ * Weed cells   -> sprayMode: 'low_spray'
+ * Normal cells -> sprayMode: 'normal_spray' (mapped from Model 2 MEDIUM_SPRAY)
+ * Dense cells  -> sprayMode: 'high_spray'
+ */
+export function buildActiveFieldGrid({ sprayPlan = null, weedResult = null } = {}) {
+  if (sprayPlan?.cells && Array.isArray(sprayPlan.cells) && sprayPlan.cells.length > 0) {
+    const rows = Number(sprayPlan.grid_rows) || 10;
+    const cols = Number(sprayPlan.grid_cols) || 10;
+    const cellsMap = new Map();
+    for (const c of sprayPlan.cells) {
+      const weedFrac = clamp(Number(c.weed_fraction ?? 0), 0, 1);
+      const cropFrac = clamp(Number(c.crop_fraction ?? (1 - weedFrac)), 0, 1);
+      const rawLabel = String(c.final_label || '').toUpperCase();
+
+      let type = 'Normal';
+      let sprayMode = 'normal_spray';
+      if (rawLabel === 'NO_SPRAY' || rawLabel === 'LOW_SPRAY' || weedFrac >= 0.35) {
+        type = 'Weed';
+        sprayMode = 'low_spray';
+      } else if (rawLabel === 'HIGH_SPRAY' && cropFrac >= 0.85) {
+        type = 'Dense';
+        sprayMode = 'high_spray';
+      }
+
+      cellsMap.set(`${c.row}_${c.col}`, {
+        row: Number(c.row),
+        col: Number(c.col),
+        type,
+        sprayMode,
+        weedFraction: weedFrac,
+        cropFraction: cropFrac,
+        label: sprayMode,
+        sourceLabelRaw: rawLabel || sprayMode,
+      });
+    }
+    return {
+      source: 'model_2',
+      sourceLabel: 'Model 2 (spray_plan.json)',
+      rows,
+      cols,
+      cellsMap,
+    };
+  }
+
+  const m1Cells = weedResult?.density_grid?.cells;
+  if (Array.isArray(m1Cells) && m1Cells.length > 0) {
+    const rows = Number(weedResult.density_grid.rows) || 5;
+    const cols = Number(weedResult.density_grid.columns) || 5;
+    const cellsMap = new Map();
+    for (const c of m1Cells) {
+      const r = Number(c.row ?? 0);
+      const col = Number(c.column ?? c.col ?? 0);
+      const weedPct = clamp(Number(c.weedy_rice_pixel_percentage ?? 0), 0, 100);
+      const vegPct = clamp(Number(c.rgb_vegetation_proxy_percentage ?? 0), 0, 100);
+
+      let type = 'Normal';
+      let sprayMode = 'normal_spray';
+      if (weedPct >= 35) {
+        type = 'Weed';
+        sprayMode = 'low_spray';
+      } else if (weedPct < 15 && vegPct >= 85) {
+        type = 'Dense';
+        sprayMode = 'high_spray';
+      }
+
+      cellsMap.set(`${r}_${col}`, {
+        row: r,
+        col,
+        type,
+        sprayMode,
+        weedFraction: weedPct / 100,
+        cropFraction: vegPct / 100,
+        label: sprayMode,
+        sourceLabelRaw: `M1_W${weedPct.toFixed(0)}`,
+      });
+    }
+    return {
+      source: 'model_1',
+      sourceLabel: 'Model 1 (results.json)',
+      rows,
+      cols,
+      cellsMap,
+    };
+  }
+
+  return {
+    source: 'synthetic',
+    sourceLabel: 'Synthetic Baseline',
+    rows: 10,
+    cols: 10,
+    cellsMap: new Map(),
+  };
+}
+
+/** Map a drone world position (x, z) inside the target field to its active grid cell. */
+export function getCellAtWorldXZ(grid, x, z, fieldSizeM = FIELD_SIZE_M) {
+  if (!grid || !grid.rows || !grid.cols) return null;
+  const half = fieldSizeM * 0.5;
+  const col = clamp(Math.floor(((x + half) / fieldSizeM) * grid.cols), 0, grid.cols - 1);
+  const row = clamp(Math.floor(((z + half) / fieldSizeM) * grid.rows), 0, grid.rows - 1);
+  const found = grid.cellsMap?.get(`${row}_${col}`);
+  if (found) return found;
+  return {
+    row,
+    col,
+    type: 'Normal',
+    sprayMode: 'normal_spray',
+    weedFraction: 0,
+    cropFraction: 1,
+    label: 'normal_spray',
+    sourceLabelRaw: 'SYNTHETIC',
+  };
+}
+
+/**
+ * Return cell-aware spray targets clamped safely to the active nozzle band.
+ *   - Weed   (low_spray)    -> sharp drop in pressure & base pitch, sparse misting plume
+ *   - Normal (normal_spray) -> baseline nominal pressure & pitch
+ *   - Dense  (high_spray)   -> boosted pressure & wider pitch for canopy penetration
+ */
+export function getCellSprayProfile(cell, nozzle, baselinePressure) {
+  const safeBase = clamp(
+    Number.isFinite(baselinePressure) ? baselinePressure : nozzle.pressure_nominal_bar,
+    nozzle.pressure_min_bar,
+    nozzle.pressure_max_bar
+  );
+  const type = cell?.type || 'Normal';
+
+  if (type === 'Weed') {
+    return {
+      type: 'Weed',
+      sprayMode: 'low_spray',
+      targetPressure: Math.max(0.5, Number((nozzle.pressure_min_bar * 0.72).toFixed(2))),
+      basePitchDeg: 4.0,
+      emitMultiplier: 0.28,
+      coneOpacity: 0.08,
+      coneScale: 0.62,
+    };
+  }
+
+  if (type === 'Dense') {
+    return {
+      type: 'Dense',
+      sprayMode: 'high_spray',
+      targetPressure: clamp(Number((safeBase * 1.24).toFixed(2)), nozzle.pressure_min_bar, nozzle.pressure_max_bar),
+      basePitchDeg: 20.0,
+      emitMultiplier: 1.55,
+      coneOpacity: 0.24,
+      coneScale: 1.24,
+    };
+  }
+
+  return {
+    type: 'Normal',
+    sprayMode: 'normal_spray',
+    targetPressure: Number(safeBase.toFixed(2)),
+    basePitchDeg: 12.0,
+    emitMultiplier: 1.0,
+    coneOpacity: 0.14,
+    coneScale: 1.0,
+  };
+}
+
+/**
+ * Physics-based trajectory displacement & wind-compensation calculator.
+ *
+ * Wind speed enters explicitly through three terms:
+ *   1) Ambient wind velocity vector: (wx, wz) = (-v_wind sin θ, v_wind cos θ)
+ *   2) Aerodynamic crosswind / downwash-bending factor: f_wind = 1 + 0.08 * v_wind
+ *   3) Downwash-bent fall speed reduction: v_fall_eff = v_fall / (1 + 0.03 * v_wind)
+ * Combined with D²-law evaporation (RH) and drone forward velocity inheritance.
+ */
+export function computeTrajectoryCompensation({
+  droneX = 0,
+  droneY = 3.0,
+  droneZ = 0,
+  droneVx = 0,
+  droneVz = 0,
+  windSpeed = 0,
+  windDirection = 0,
+  humidity = 55,
+  nozzleType = 'flat_fan_11002',
+  pressureBar = 3.0,
+  canopyHeight = 0.85,
+  cellBasePitchDeg = 12.0,
+  maxTiltDeg = 82.0,
+}) {
+  const nozzle = getNozzleSpec(nozzleType);
+  const wSpeed = Math.max(0, Number(windSpeed) || 0);
+  const landingY = Math.min(canopyHeight * 0.45, Math.max(0.06, droneY - 0.5));
+  const dropH = Math.max(0.4, droneY - 0.34 - landingY);
+
+  const { vx: wx, vz: wz } = windVectorXZ(wSpeed, windDirection);
+  const vExit = nozzleExitVelocityMs(pressureBar);
+  const vmdUm = estimateVmdUm(nozzle, pressureBar);
+  const kEvap = evaporationConstantM2S(humidity);
+
+  // Approximate droplet fall speed from VMD (coarser droplets fall faster)
+  const vFallNominal = clamp(1.2 + (vmdUm / 250.0) * 1.4, 1.0, 4.2);
+  // Strong crosswind bends the rotor downwash column sideways, reducing vertical assist
+  const vFallEff = vFallNominal / (1.0 + 0.03 * wSpeed);
+  const vVertEff = 0.42 * vExit + vFallEff + 0.25 * GRAVITY * Math.sqrt(dropH / 4.0);
+  const flightTimeS = dropH / Math.max(1.8, vVertEff);
+
+  // D²-law droplet evaporation shrinking diameter in dry air
+  const d0 = vmdUm * 1e-6;
+  const evapShrink = kEvap * Math.max(flightTimeS, 0.85) * 6.5;
+  const dMid = Math.sqrt(Math.max(30e-6 * 30e-6, d0 * d0 - evapShrink));
+  const tauRelax = (DROPLET_DENSITY * dMid * dMid) / (18.0 * AIR_VISCOSITY);
+
+  // Drift coupling + explicit wind-speed aerodynamic drag / downwash-bending factor
+  const driftCoupling = clamp(flightTimeS / (flightTimeS + 0.65 * tauRelax + 0.03), 0.32, 0.985);
+  const windSpeedFactor = 1.0 + 0.08 * wSpeed;
+  const humidityHeightFactor = (1.0 + 0.32 * clamp((85 - humidity) / 65, 0, 1)) * (1.0 + 0.28 * Math.sqrt(Math.max(0.5, dropH) / 3.0));
+
+  // Predicted horizontal trajectory displacement (meters) caused by wind + drone speed
+  const displacementX = wx * driftCoupling * windSpeedFactor * humidityHeightFactor * flightTimeS + droneVx * 0.18 * flightTimeS;
+  const displacementZ = wz * driftCoupling * windSpeedFactor * humidityHeightFactor * flightTimeS + droneVz * 0.18 * flightTimeS;
+  const displacementM = Math.hypot(displacementX, displacementZ);
+
+  // Compensating aim vector points opposite the predicted displacement (into the wind)
+  const compX = -displacementX;
+  const compZ = -displacementZ;
+  const horizVelReq = displacementM / Math.max(0.18, flightTimeS);
+  const vertVelRef = Math.max(2.0, 0.24 * vExit + 0.6);
+  const windCompPitchDeg = (Math.atan2(horizVelReq, vertVelRef) * 180) / Math.PI;
+
+  const finalPitchDeg = clamp(cellBasePitchDeg + windCompPitchDeg, 0, maxTiltDeg);
+
+  let yawDeg = windDirection % 360;
+  if (displacementM > 1e-3) {
+    yawDeg = (Math.atan2(compX, -compZ) * 180) / Math.PI;
+    if (yawDeg < 0) yawDeg += 360;
+  }
+
+  const dir = nozzleDirectionUnit(finalPitchDeg, yawDeg);
+  return {
+    x: dir.x,
+    y: dir.y,
+    z: dir.z,
+    displacementX,
+    displacementZ,
+    displacementM: Math.round(displacementM * 100) / 100,
+    flightTimeS: Math.round(flightTimeS * 100) / 100,
+    vFallMs: Math.round(vFallEff * 100) / 100,
+    windSpeedFactor: Math.round(windSpeedFactor * 100) / 100,
+    cellBasePitchDeg: Math.round(cellBasePitchDeg * 10) / 10,
+    windCompPitchDeg: Math.round(windCompPitchDeg * 10) / 10,
+    finalPitchDeg: Math.round(finalPitchDeg * 10) / 10,
+    yawDeg: Math.round(yawDeg * 10) / 10,
+    targetX: droneX,
+    targetZ: droneZ,
+  };
+}
+
 /** Client-side fallback mirror ONLY used when FastAPI backend is unreachable. */
 export function computeClientFallbackPrediction(params) {
   const nozzle = getNozzleSpec(params.nozzle_type);

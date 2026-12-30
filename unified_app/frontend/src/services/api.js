@@ -65,4 +65,16 @@ export const api = {
       },
       25000
     ),
+  getCellControlPlan: async (payload) => {
+    // Use relative /api path so Vite proxy forwards seamlessly to port 8000
+    const res = await fetch('/api/cell-control-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.json();
+  },
 };

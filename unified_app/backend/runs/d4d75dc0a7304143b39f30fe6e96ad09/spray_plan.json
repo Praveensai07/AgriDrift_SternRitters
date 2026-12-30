@@ -1,5 +1,5 @@
 {
-  "run_dir": "C:\\Users\\prave\\OneDrive\\Documents\\Abhinava_2k26\\WeedyRice_WebApp_Combined\\runs\\d4d75dc0a7304143b39f30fe6e96ad09",
+  "run_dir": "C:\\Users\\prave\\OneDrive\\Documents\\Abhinava_2k26\\unified_app\\backend\\runs\\d4d75dc0a7304143b39f30fe6e96ad09",
   "tank_capacity_l": 16.0,
   "available_pesticide_l": 10.0,
   "grid_rows": 10,
@@ -1023,5 +1023,14 @@
       "allocated_dose_l": 0.0555,
       "budget_limited": false
     }
-  ]
+  ],
+  "run_id": "d4d75dc0a7304143b39f30fe6e96ad09",
+  "prescribed_pesticide_l": 10.0,
+  "effective_budget_l": 10.0,
+  "remaining_in_tank_l": 2.8408,
+  "download_urls": {
+    "spray_map_png": "/runs/d4d75dc0a7304143b39f30fe6e96ad09/spray_map.png",
+    "spray_grid_csv": "/runs/d4d75dc0a7304143b39f30fe6e96ad09/spray_grid.csv",
+    "spray_plan_json": "/runs/d4d75dc0a7304143b39f30fe6e96ad09/spray_plan.json"
+  }
 }

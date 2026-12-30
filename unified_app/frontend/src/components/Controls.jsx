@@ -75,6 +75,8 @@ export default function Controls({
   onChangeManualPressure,
   autoPredict,
   onToggleAutoPredict,
+  autoCellAware = true,
+  onToggleAutoCellAware,
   autoNozzle,
   onToggleAutoNozzle,
   showGrid,
@@ -259,6 +261,21 @@ export default function Controls({
         <button type="button" className="btn btn-danger btn-full" onClick={onEmergencyOff}>
           <AlertOctagon size={14} /> EMERGENCY OFF
         </button>
+
+        {/* Auto Cell-Aware Spray + Wind Compensation */}
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+          <label className="checkbox-row" style={{ fontWeight: 600 }}>
+            <input
+              type="checkbox"
+              checked={autoCellAware}
+              onChange={(e) => onToggleAutoCellAware && onToggleAutoCellAware(e.target.checked)}
+            />
+            <span>Auto Cell-Aware Spray + Wind Compensation</span>
+          </label>
+          <div className="control-hint" style={{ marginTop: 2, marginLeft: 20 }}>
+            Adapts pressure &amp; pitch per cell (Weed: low_spray · Normal: normal_spray · Dense: high_spray) and counters wind drift live.
+          </div>
+        </div>
 
         {/* Manual Override */}
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: 8 }}>

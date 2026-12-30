@@ -36,7 +36,11 @@ export default function SimulatorPage() {
           </button>
         </div>
       )}
-      <Dashboard activeRunId={activeRunId} sprayPlan={activeSprayPlan} />
+      <Dashboard
+        activeRunId={activeRunId}
+        sprayPlan={activeSprayPlan}
+        weedResult={useRunOverlay ? weedResult : null}
+      />
     </div>
   );
 }
