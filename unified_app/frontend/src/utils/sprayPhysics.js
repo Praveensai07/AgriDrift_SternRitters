@@ -232,6 +232,8 @@ export function computeCompensatedNozzleAim({
   droneX = 0,
   droneY = 3.0,
   droneZ = 0,
+  targetX = null,
+  targetZ = null,
   droneVx = 0,
   droneVz = 0,
   windSpeed = 0,
@@ -247,8 +249,8 @@ export function computeCompensatedNozzleAim({
   const nozzle = getNozzleSpec(nozzleType);
   const halfField = fieldSizeM * 0.5;
   const safeHalf = Math.max(1.0, halfField - fieldMarginM);
-  const targetX = clamp(droneX, -safeHalf, safeHalf);
-  const targetZ = clamp(droneZ, -safeHalf, safeHalf);
+  const resolvedTargetX = clamp(targetX ?? droneX, -safeHalf, safeHalf);
+  const resolvedTargetZ = clamp(targetZ ?? droneZ, -safeHalf, safeHalf);
 
   const landingY = Math.min(canopyHeight * 0.45, Math.max(0.06, droneY - 0.5));
   const dropH = Math.max(0.4, droneY - 0.34 - landingY);
@@ -277,8 +279,8 @@ export function computeCompensatedNozzleAim({
   //   1) wind drift (amplified by low-humidity evaporation)
   //   2) drone travel velocity inherited by droplets
   //   3) offset from field boundary when drone is near the edge
-  const compX = (targetX - droneX) - wx * driftCoupling * windScale * estFlightTime - droneVx * 0.18 * estFlightTime;
-  const compZ = (targetZ - droneZ) - wz * driftCoupling * windScale * estFlightTime - droneVz * 0.18 * estFlightTime;
+  const compX = (resolvedTargetX - droneX) - wx * driftCoupling * windScale * estFlightTime - droneVx * 0.18 * estFlightTime;
+  const compZ = (resolvedTargetZ - droneZ) - wz * driftCoupling * windScale * estFlightTime - droneVz * 0.18 * estFlightTime;
 
   // Convert horizontal compensation displacement into launch pitch/yaw (unclamped up to maxTiltDeg)
   const horizMag = Math.hypot(compX, compZ);
@@ -302,8 +304,8 @@ export function computeCompensatedNozzleAim({
     z: dir.z,
     angleDeg: Math.round(angleDeg * 100) / 100,
     yawDeg: Math.round(yawDeg * 10) / 10,
-    targetX,
-    targetZ,
+    targetX: resolvedTargetX,
+    targetZ: resolvedTargetZ,
   };
 }
 

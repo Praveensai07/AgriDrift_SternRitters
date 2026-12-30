@@ -5,11 +5,21 @@ import * as THREE from 'three';
 import {
   getNozzleSpec,
   nozzleDirectionUnit,
-  computeTrajectoryCompensation,
+  computeCompensatedNozzleAim,
+  FIELD_SIZE_M,
   effectiveConeAngleDeg,
   getCellAtWorldXZ,
   getCellSprayProfile,
 } from '../utils/sprayPhysics.js';
+
+function getTargetCellCenter(grid, cell) {
+  if (!grid || !cell || !grid.rows || !grid.cols) return null;
+  const half = FIELD_SIZE_M * 0.5;
+  return {
+    x: -half + (cell.col + 0.5) * (2 * half / grid.cols),
+    z: -half + (cell.row + 0.5) * (2 * half / grid.rows),
+  };
+}
 
 const ARM_ANGLES = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
 const ARM_LEN = 0.88;
@@ -47,11 +57,8 @@ export default function Drone({
   const coneGroupRef = useRef();
   const coneMeshRef = useRef();
   const coneMatRef = useRef();
-  const coneQuatRef = useRef(new THREE.Quaternion());
-  const coneDirVec = useRef(new THREE.Vector3(0, -1, 0));
   const currentWorldQuat = useRef(new THREE.Quaternion());
-  const desiredWorldQuat = useRef(new THREE.Quaternion());
-  const parentInvQuat = useRef(new THREE.Quaternion());
+  const fixedWorldAxisVec = useRef(new THREE.Vector3(0, -1, 0));
   const targetDirVec = useRef(new THREE.Vector3(0, -1, 0));
   const localTipVec = useRef(new THREE.Vector3(0, NOZZLE_TIP_LOCAL_Y, 0));
   const gimbalPivotWorld = useRef(new THREE.Vector3());
@@ -209,10 +216,13 @@ export default function Drone({
           liveWindFactor = pyCell.wind_speed_factor;
           dir = nozzleDirectionUnit(liveAngle, liveYaw);
         } else {
-          const aim = computeTrajectoryCompensation({
+          const targetCenter = getTargetCellCenter(activeFieldGrid, cell);
+          const aim = computeCompensatedNozzleAim({
             droneX: st.x,
             droneY: st.y,
             droneZ: st.z,
+            targetX: targetCenter?.x ?? st.x,
+            targetZ: targetCenter?.z ?? st.z,
             droneVx: st.vx,
             droneVz: st.vz,
             windSpeed,
@@ -221,15 +231,14 @@ export default function Drone({
             nozzleType,
             pressureBar: livePressure,
             canopyHeight,
-            cellBasePitchDeg: liveBasePitch,
             maxTiltDeg: 82.0,
           });
           dir = aim;
-          liveAngle = aim.finalPitchDeg;
-          liveWindCompPitch = aim.windCompPitchDeg;
+          liveAngle = aim.angleDeg;
+          liveWindCompPitch = aim.angleDeg - liveBasePitch;
           liveYaw = aim.yawDeg;
-          liveDispM = aim.displacementM;
-          liveWindFactor = aim.windSpeedFactor;
+          liveDispM = Math.hypot(aim.targetX - st.x, aim.targetZ - st.z);
+          liveWindFactor = 1.0 + 0.08 * windSpeed;
         }
       } else {
         st.livePressureBar = sprayPressureBar;
@@ -240,17 +249,10 @@ export default function Drone({
         dir = nozzleDirectionUnit(targetAngleDeg, targetYawDeg);
       }
 
+      // The physical nozzle and cone remain fixed relative to the drone.
+      // Only the predicted launch vector changes to compensate wind and hit the target grid.
+      nozzleGimbalRef.current.quaternion.identity();
       targetDirVec.current.set(dir.x, dir.y, dir.z).normalize();
-      desiredWorldQuat.current.setFromUnitVectors(DOWN_VEC, targetDirVec.current);
-      const slerpRate = isPaused ? 1.0 : Math.min(1.0, dt * 10.0);
-      currentWorldQuat.current.slerp(desiredWorldQuat.current, slerpRate);
-
-      // Convert desired world-space orientation into local gimbal quaternion relative to drone fuselage
-      parentInvQuat.current.copy(rootRef.current.quaternion).invert();
-      nozzleGimbalRef.current.quaternion.copy(parentInvQuat.current).multiply(currentWorldQuat.current);
-
-      // Export exact world-space gimbal direction vector for particle emission
-      targetDirVec.current.copy(DOWN_VEC).applyQuaternion(currentWorldQuat.current).normalize();
       st.nozzleDirX = targetDirVec.current.x;
       st.nozzleDirY = targetDirVec.current.y;
       st.nozzleDirZ = targetDirVec.current.z;
@@ -263,13 +265,9 @@ export default function Drone({
       st.livePressureBar = livePressure;
       st.liveEmitMultiplier = liveEmitMult;
 
-      // Keep spray cone gently tilted directly below the drone (max 10° visual tilt)
+      // Keep the visible cone fixed directly below the drone.
       if (coneGroupRef.current) {
-        const gentleTiltDeg = Math.min(10.0, liveAngle * 0.16);
-        const coneDir = nozzleDirectionUnit(gentleTiltDeg, liveYaw);
-        coneDirVec.current.set(coneDir.x, coneDir.y, coneDir.z).normalize();
-        coneQuatRef.current.setFromUnitVectors(DOWN_VEC, coneDirVec.current);
-        coneGroupRef.current.quaternion.copy(parentInvQuat.current).multiply(coneQuatRef.current);
+        coneGroupRef.current.quaternion.identity();
       }
 
       // Dynamically resize & fade the spray cone to match cell profile & live pressure
@@ -285,6 +283,8 @@ export default function Drone({
       }
 
       // Export exact world-space nozzle tip position (gimbal pivot + rotated brass tip offset)
+      fixedWorldAxisVec.current.copy(DOWN_VEC).applyQuaternion(rootRef.current.quaternion).normalize();
+      currentWorldQuat.current.setFromUnitVectors(DOWN_VEC, fixedWorldAxisVec.current);
       gimbalPivotWorld.current.set(0, GIMBAL_OFFSET_Y, 0).applyQuaternion(rootRef.current.quaternion);
       localTipVec.current.set(0, NOZZLE_TIP_LOCAL_Y, 0).applyQuaternion(currentWorldQuat.current);
       st.nozzleTipX = st.x + gimbalPivotWorld.current.x + localTipVec.current.x;
@@ -433,7 +433,7 @@ export default function Drone({
         </mesh>
       </group>
 
-      {/* Spray Cone anchored directly below the drone with gentle clamped tilt (≤ 10°) */}
+      {/* Spray cone fixed directly below the drone; spray angle is predicted separately */}
       {showCone && isSpraying && safetyStatus !== 'STOPPED' && (
         <group ref={coneGroupRef} position={[0, -0.62, 0]}>
           <mesh ref={coneMeshRef} position={[0, -coneLength * 0.5, 0]}>

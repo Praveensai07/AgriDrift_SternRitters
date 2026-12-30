@@ -168,9 +168,6 @@ export default function SprayParticles({
     const axisLen = Math.hypot(axis.x, axis.y, axis.z) || 1;
     axis = { x: axis.x / axisLen, y: axis.y / axisLen, z: axis.z / axisLen };
 
-    const isAdaptiveMode = mode === 'agridrift_ai';
-    const fieldContainHalf = Math.max(1.0, halfField - 0.35);
-
     const refX = Math.abs(axis.x) < 0.8 ? 1 : 0;
     const refZ = Math.abs(axis.x) < 0.8 ? 0 : 1;
     // Exact cross(axis, ref) where ref = (refX, 0, refZ)
@@ -288,44 +285,6 @@ export default function SprayParticles({
         }
       }
 
-      // Active drift-compensation & boundary containment in AgriDrift AI mode:
-      // keeps droplets descending toward the targeted field area regardless of wind speed
-      // so no spray drifts out of the field.
-      if (isAdaptiveMode) {
-        const targetX = clamp(sim.origin[i3], -fieldContainHalf, fieldContainHalf);
-        const targetZ = clamp(sim.origin[i3 + 2], -fieldContainHalf, fieldContainHalf);
-        const errX = targetX - px;
-        const errZ = targetZ - pz;
-        const guideGain = clamp((4.5 + windSpeed * 0.85) * dt, 0.0, 0.42);
-        vx += errX * guideGain;
-        vz += errZ * guideGain;
-
-        // Soft inner wind-break cushion near target field boundary
-        const edgeMargin = fieldContainHalf - 0.65;
-        if (Math.abs(px) > edgeMargin) {
-          vx -= Math.sign(px) * (Math.abs(px) - edgeMargin) * (10.0 + windSpeed * 1.6) * dt;
-        }
-        if (Math.abs(pz) > edgeMargin) {
-          vz -= Math.sign(pz) * (Math.abs(pz) - edgeMargin) * (10.0 + windSpeed * 1.6) * dt;
-        }
-
-        // Strict field boundary containment (zero off-field drift)
-        if (px > fieldContainHalf) {
-          px = fieldContainHalf;
-          if (vx > 0) vx = -vx * 0.15;
-        } else if (px < -fieldContainHalf) {
-          px = -fieldContainHalf;
-          if (vx < 0) vx = -vx * 0.15;
-        }
-        if (pz > fieldContainHalf) {
-          pz = fieldContainHalf;
-          if (vz > 0) vz = -vz * 0.15;
-        } else if (pz < -fieldContainHalf) {
-          pz = -fieldContainHalf;
-          if (vz < 0) vz = -vz * 0.15;
-        }
-      }
-
       // Color cue: blue-cyan near target, shifting toward amber-red as droplet drifts beyond target boundary
       const isOutsideTarget = Math.abs(px) > halfField || Math.abs(pz) > halfField;
       if (isOutsideTarget) {
@@ -343,10 +302,6 @@ export default function SprayParticles({
         const frac = clamp((prevY - landingY) / Math.max(1e-5, prevY - py), 0, 1);
         let landX = px - (1 - frac) * vx * dt;
         let landZ = pz - (1 - frac) * vz * dt;
-        if (isAdaptiveMode) {
-          landX = clamp(landX, -fieldContainHalf, fieldContainHalf);
-          landZ = clamp(landZ, -fieldContainHalf, fieldContainHalf);
-        }
         const massWeight = d * d * d * 1e12; // proportional to volume/mass
 
         // Record in real deposition heatmap accumulator
@@ -371,20 +326,7 @@ export default function SprayParticles({
 
       // Escape or timeout
       if (Math.abs(px) > halfDomain || Math.abs(pz) > halfDomain || sim.age[i] > 7.5) {
-        if (isAdaptiveMode) {
-          const landX = clamp(px, -fieldContainHalf, fieldContainHalf);
-          const landZ = clamp(pz, -fieldContainHalf, fieldContainHalf);
-          const massWeight = d * d * d * 1e12;
-          const gx = clamp(Math.floor(((landX + halfDomain) / DOMAIN_SIZE_M) * HEATMAP_RES), 0, HEATMAP_RES - 1);
-          const gz = clamp(Math.floor(((landZ + halfDomain) / DOMAIN_SIZE_M) * HEATMAP_RES), 0, HEATMAP_RES - 1);
-          dep.grid[gx * HEATMAP_RES + gz] += massWeight;
-          dep.totalMass += massWeight;
-          dep.targetMass += massWeight;
-          dep.dirty = true;
-          sim.stats.landedOnTarget += 1;
-        } else {
-          sim.stats.escaped += 1;
-        }
+        sim.stats.escaped += 1;
         sim.active[i] = 0;
         sim.pos[i3 + 1] = -999;
         continue;
