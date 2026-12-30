@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251d">
+  <meta name="description" content="Sternritters is developing a physics-informed precision spraying system to reduce spray drift and improve crop coverage.">
+  <title>AGRIDRIFT AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Sternritters home">
+      <img src="assets/drone.png" alt="" class="brand-mark">
+      <span class="brand-name">AGRIDRIFT AI<span>AGRI SYSTEMS</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="index.html" aria-current="page">Overview</a>
+      <a class="nav-link" href="models.html">Models <span>01</span></a>
+      <a class="nav-link" href="simulation.html">Simulation <span>02</span></a>
+    </nav>
+    <a class="header-cta" href="#approach">Explore the idea <span aria-hidden="true">↘</span></a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> PRECISION AGRICULTURE · DRONE SYSTEMS</p>
+        <h1>Make every<br><em>pass count.</em></h1>
+        <p class="hero-lede">A smarter way to plan agricultural spraying around the crop, the wind, and the way droplets actually travel.</p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#approach">See how it works <span aria-hidden="true">↓</span></a>
+          <span class="project-note"><span class="status-dot"></span> Project concept · in development</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/image21.png" alt="Concept illustration of a precision spraying drone above a field with wind and crop sensors">
+        <div class="visual-caption"><span>01 / THE IDEA</span><span>Crop-aware · drift-aware</span></div>
+      </div>
+      <div class="hero-index" aria-hidden="true">ST / 01</div>
+    </section>
+
+    <section class="problem-section wrap" id="problem">
+      <div class="section-heading">
+        <p class="eyebrow">THE PROBLEM</p>
+        <h2>Fixed settings meet<br>fields that keep changing.</h2>
+      </div>
+      <div class="problem-copy">
+        <p class="body-large">Many spray drones follow fixed paths and settings. Wind, crop canopy, flight speed, and spray height can change across a field, sending droplets off target and leaving coverage uneven.</p>
+        <div class="impact-row">
+          <div class="impact-stat"><strong>12.9<span>%</span></strong><span>of total spray travelled to non-target areas in a cited UAV paddy-field study</span></div>
+          <div class="impact-divider"></div>
+          <p class="impact-note">Off-target spray means wasted chemical and greater exposure for neighbouring crops, soil, water, beneficial insects, and people working nearby.</p>
+        </div>
+        <p class="source-note">Source: study figure cited in the project presentation; full study citation is not included in the supplied deck.</p>
+      </div>
+    </section>
+
+    <section class="approach-section" id="approach">
+      <div class="wrap">
+        <div class="section-topline"><p class="eyebrow">THE APPROACH</p><span class="section-count">TWO CONNECTED PHASES</span></div>
+        <div class="approach-intro"><h2>See the crop.<br><em>Then adapt the spray.</em></h2><p>Pair canopy understanding before flight with a physics-based spray plan during flight. The aim is better target deposition with less drift.</p></div>
+        <div class="phase-grid">
+          <a class="phase-card" href="models.html">
+            <div class="phase-card-top"><span>PHASE 01</span><span class="phase-arrow">↗</span></div>
+            <div class="phase-card-body"><div class="phase-icon icon-canopy" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="phase-kicker">PRE-FLIGHT</p><h3>Models</h3><p>Classify crop canopy pixels and distinguish planted areas from soil and open ground, giving the spray plan a clearer picture of the field.</p><div class="phase-tags"><span>Pixel classification</span><span>Canopy map</span></div></div>
+            <div class="phase-card-foot"><span>Model workspace</span><span>Coming soon →</span></div>
+          </a>
+          <a class="phase-card" href="simulation.html">
+            <div class="phase-card-top"><span>PHASE 02</span><span class="phase-arrow">↗</span></div>
+            <div class="phase-card-body"><div class="phase-icon icon-wind" aria-hidden="true"><i></i><i></i><i></i></div><p class="phase-kicker">DURING FLIGHT</p><h3>Simulation</h3><p>Model droplet paths under wind, gravity, and air resistance. Explore nozzle angle and control settings for improved deposition and reduced drift.</p><div class="phase-tags"><span>Trajectory model</span><span>PID control</span></div></div>
+            <div class="phase-card-foot"><span>Simulation workspace</span><span>Coming soon →</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section wrap">
+      <div class="demo-copy">
+        <p class="eyebrow">WHY PHYSICS-INFORMED</p>
+        <h2>Account for the air<br>between nozzle and crop.</h2>
+        <p>Droplets do not travel in a straight line to the target. Wind direction and speed, droplet size, drone altitude, and canopy shape all affect where spray lands. The project uses a droplet trajectory model with grid search and PID control to find useful nozzle adjustments.</p>
+        <div class="demo-details"><span class="detail-number">A</span><div><strong>Predict</strong><span>Estimate wind-driven droplet movement and deposition.</span></div><span class="detail-number">B</span><div><strong>Adjust</strong><span>Use nozzle angle and control response to improve the pass.</span></div></div>
+      </div>
+      <figure class="demo-figure">
+        <img src="assets/image25.gif" alt="Animated illustration of wind moving agricultural spray droplets away from the target crop">
+        <figcaption><span>WIND EFFECT / DROPLET DRIFT</span><span>Concept demonstration</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="field-strip">
+      <div class="wrap field-inner">
+        <figure class="field-demo"><img src="assets/image10.gif" alt="Animated demonstration of a drone spraying a crop field"><figcaption>SPRAYING CONTEXT · PROJECT PRESENTATION</figcaption></figure>
+        <div class="field-copy"><p class="eyebrow">DESIGNED FOR FIELD USE</p><h2>Useful to the people<br>doing the work.</h2><p>The intended experience is a straightforward dashboard for farmers and service providers: review the field, understand the plan, and monitor a spray operation. A built-in fail-safe concept pauses spraying when wind or operating conditions are unsafe.</p><div class="audiences"><span>Farmers</span><span>Drone service providers</span><span>FPOs &amp; cooperatives</span></div></div>
+      </div>
+    </section>
+
+    <section class="next-section wrap">
+      <div><p class="eyebrow">WHAT COMES FIRST</p><h2>Validate in simulation.<br>Then take it to the field.</h2></div>
+      <div class="next-copy"><p>The first development priority is the spray-drift prediction and adaptive nozzle-angle module. The key assumption to test: whether changing nozzle direction can improve target deposition as wind, rotor airflow, and actuator response change.</p><a href="simulation.html" class="text-link">View Phase 02 <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><img src="assets/drone.png" alt="" class="brand-mark"><span class="brand-name">STERNRITTERS<span>AGRI SYSTEMS</span></span></a><span>Intelligent precision agricultural spraying</span><span>Project overview · 2025</span></div></footer>
+  <script src="app.js"></script>
+</body>
+</html>

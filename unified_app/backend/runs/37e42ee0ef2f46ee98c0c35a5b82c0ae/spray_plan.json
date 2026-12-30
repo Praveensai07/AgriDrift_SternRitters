@@ -1,0 +1,1036 @@
+{
+  "run_dir": "C:\\Users\\prave\\OneDrive\\Documents\\Abhinava_2k26\\unified_app\\backend\\runs\\37e42ee0ef2f46ee98c0c35a5b82c0ae",
+  "tank_capacity_l": 16.0,
+  "available_pesticide_l": 10.0,
+  "grid_rows": 10,
+  "grid_cols": 10,
+  "total_cells": 100,
+  "mean_weed_fraction": 0.5889,
+  "mean_crop_fraction": 0.4111,
+  "total_requested_pesticide_l": 3.4948,
+  "total_allocated_pesticide_l": 3.2128,
+  "remaining_pesticide_l": 6.7873,
+  "budget_constrained": false,
+  "zone_counts": {
+    "NO_SPRAY": 46,
+    "LOW_SPRAY": 17,
+    "MEDIUM_SPRAY": 17,
+    "HIGH_SPRAY": 20
+  },
+  "artifacts": {
+    "spray_grid_csv": "spray_grid.csv",
+    "spray_map_png": "spray_map.png",
+    "spray_plan_json": "spray_plan.json"
+  },
+  "cells": [
+    {
+      "row": 0,
+      "col": 0,
+      "weed_fraction": 0.2164713591337204,
+      "crop_fraction": 0.7835286408662796,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05559,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "weed_fraction": 0.64501953125,
+      "crop_fraction": 0.35498046875,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.0273,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "weed_fraction": 0.9755859375,
+      "crop_fraction": 0.0244140625,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "weed_fraction": 0.9568684697151184,
+      "crop_fraction": 0.04313153028488159,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "weed_fraction": 0.98291015625,
+      "crop_fraction": 0.01708984375,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 5,
+      "weed_fraction": 0.31005859375,
+      "crop_fraction": 0.68994140625,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 6,
+      "weed_fraction": 0.0,
+      "crop_fraction": 1.0,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09329,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 7,
+      "weed_fraction": 0.0709635391831398,
+      "crop_fraction": 0.9290364608168602,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09358,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 8,
+      "weed_fraction": 0.267578125,
+      "crop_fraction": 0.732421875,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05557,
+      "budget_limited": false
+    },
+    {
+      "row": 0,
+      "col": 9,
+      "weed_fraction": 0.03011067770421505,
+      "crop_fraction": 0.969889322295785,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09358,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "weed_fraction": 0.3771158754825592,
+      "crop_fraction": 0.6228841245174408,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05489,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "weed_fraction": 0.5665690302848816,
+      "crop_fraction": 0.4334309697151184,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02711,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 5,
+      "weed_fraction": 0.9314778447151184,
+      "crop_fraction": 0.06852215528488159,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 6,
+      "weed_fraction": 0.0743815079331398,
+      "crop_fraction": 0.9256184920668602,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09359,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 7,
+      "weed_fraction": 0.02669270895421505,
+      "crop_fraction": 0.973307291045785,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.10052,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 8,
+      "weed_fraction": 0.1990559846162796,
+      "crop_fraction": 0.8009440153837204,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05557,
+      "budget_limited": false
+    },
+    {
+      "row": 1,
+      "col": 9,
+      "weed_fraction": 0.1282552033662796,
+      "crop_fraction": 0.8717447966337204,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08434,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "weed_fraction": 0.7770182490348816,
+      "crop_fraction": 0.2229817509651184,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "weed_fraction": 0.7517903447151184,
+      "crop_fraction": 0.2482096552848816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 5,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 6,
+      "weed_fraction": 0.4990234375,
+      "crop_fraction": 0.5009765625,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.0273,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 7,
+      "weed_fraction": 0.02197265625,
+      "crop_fraction": 0.97802734375,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08834,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 8,
+      "weed_fraction": 0.01220703125,
+      "crop_fraction": 0.98779296875,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09358,
+      "budget_limited": false
+    },
+    {
+      "row": 2,
+      "col": 9,
+      "weed_fraction": 0.03662109375,
+      "crop_fraction": 0.96337890625,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09969,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "weed_fraction": 0.72412109375,
+      "crop_fraction": 0.27587890625,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.01114,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "weed_fraction": 0.9571940302848816,
+      "crop_fraction": 0.04280596971511841,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "weed_fraction": 0.9231770634651184,
+      "crop_fraction": 0.07682293653488159,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "weed_fraction": 0.9910481572151184,
+      "crop_fraction": 0.008951842784881592,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 5,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 6,
+      "weed_fraction": 0.892578125,
+      "crop_fraction": 0.107421875,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 7,
+      "weed_fraction": 0.2184244841337204,
+      "crop_fraction": 0.7815755158662796,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 8,
+      "weed_fraction": 0.0,
+      "crop_fraction": 1.0,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.10225,
+      "budget_limited": false
+    },
+    {
+      "row": 3,
+      "col": 9,
+      "weed_fraction": 0.0146484375,
+      "crop_fraction": 0.9853515625,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.10167,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 0,
+      "weed_fraction": 0.08447265625,
+      "crop_fraction": 0.91552734375,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08836,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "weed_fraction": 0.8068034052848816,
+      "crop_fraction": 0.1931965947151184,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "weed_fraction": 0.59521484375,
+      "crop_fraction": 0.40478515625,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02712,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "weed_fraction": 0.6829426884651184,
+      "crop_fraction": 0.3170573115348816,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02655,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 4,
+      "weed_fraction": 0.2101237028837204,
+      "crop_fraction": 0.7898762971162796,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05559,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 5,
+      "weed_fraction": 0.6533203125,
+      "crop_fraction": 0.3466796875,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.0273,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 6,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 7,
+      "weed_fraction": 0.3361002504825592,
+      "crop_fraction": 0.6638997495174408,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 8,
+      "weed_fraction": 0.3404947817325592,
+      "crop_fraction": 0.6595052182674408,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 4,
+      "col": 9,
+      "weed_fraction": 0.01220703125,
+      "crop_fraction": 0.98779296875,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08806,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 0,
+      "weed_fraction": 0.4850260317325592,
+      "crop_fraction": 0.5149739682674408,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02711,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 1,
+      "weed_fraction": 0.9713541865348816,
+      "crop_fraction": 0.028645813465118408,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 2,
+      "weed_fraction": 0.9288737177848816,
+      "crop_fraction": 0.07112628221511841,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 3,
+      "weed_fraction": 0.3391927182674408,
+      "crop_fraction": 0.6608072817325592,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 4,
+      "weed_fraction": 0.02213541604578495,
+      "crop_fraction": 0.977864583954215,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08894,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 5,
+      "weed_fraction": 0.1046549454331398,
+      "crop_fraction": 0.8953450545668602,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08838,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 6,
+      "weed_fraction": 0.8603515625,
+      "crop_fraction": 0.1396484375,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 7,
+      "weed_fraction": 0.9973958134651184,
+      "crop_fraction": 0.002604186534881592,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 8,
+      "weed_fraction": 0.5919596552848816,
+      "crop_fraction": 0.4080403447151184,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02711,
+      "budget_limited": false
+    },
+    {
+      "row": 5,
+      "col": 9,
+      "weed_fraction": 0.54541015625,
+      "crop_fraction": 0.45458984375,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.0273,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 0,
+      "weed_fraction": 0.11474609375,
+      "crop_fraction": 0.88525390625,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08608,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 1,
+      "weed_fraction": 0.8289387822151184,
+      "crop_fraction": 0.1710612177848816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 2,
+      "weed_fraction": 0.9973958134651184,
+      "crop_fraction": 0.002604186534881592,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 3,
+      "weed_fraction": 0.2421875,
+      "crop_fraction": 0.7578125,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05559,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 4,
+      "weed_fraction": 0.103515625,
+      "crop_fraction": 0.896484375,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08834,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 5,
+      "weed_fraction": 0.0325520820915699,
+      "crop_fraction": 0.9674479179084301,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.09359,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 6,
+      "weed_fraction": 0.4952799379825592,
+      "crop_fraction": 0.5047200620174408,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02692,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 7,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 8,
+      "weed_fraction": 0.9991862177848816,
+      "crop_fraction": 0.0008137822151184082,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 6,
+      "col": 9,
+      "weed_fraction": 0.8689778447151184,
+      "crop_fraction": 0.1310221552848816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 0,
+      "weed_fraction": 0.3782552182674408,
+      "crop_fraction": 0.6217447817325592,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.0549,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 1,
+      "weed_fraction": 0.9479166865348816,
+      "crop_fraction": 0.05208331346511841,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 2,
+      "weed_fraction": 0.8623046875,
+      "crop_fraction": 0.1376953125,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 3,
+      "weed_fraction": 0.2740885317325592,
+      "crop_fraction": 0.7259114682674408,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 4,
+      "weed_fraction": 0.29541015625,
+      "crop_fraction": 0.70458984375,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05558,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 5,
+      "weed_fraction": 0.2195637971162796,
+      "crop_fraction": 0.7804362028837204,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05559,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 6,
+      "weed_fraction": 0.6988932490348816,
+      "crop_fraction": 0.3011067509651184,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02005,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 7,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 8,
+      "weed_fraction": 1.0,
+      "crop_fraction": 0.0,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 7,
+      "col": 9,
+      "weed_fraction": 0.8966471552848816,
+      "crop_fraction": 0.10335284471511841,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 0,
+      "weed_fraction": 0.70458984375,
+      "crop_fraction": 0.29541015625,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.01439,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 1,
+      "weed_fraction": 0.86962890625,
+      "crop_fraction": 0.13037109375,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 2,
+      "weed_fraction": 0.6061198115348816,
+      "crop_fraction": 0.3938801884651184,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.0273,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 3,
+      "weed_fraction": 0.0947265625,
+      "crop_fraction": 0.9052734375,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08836,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 4,
+      "weed_fraction": 0.7718098759651184,
+      "crop_fraction": 0.2281901240348816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 5,
+      "weed_fraction": 0.95751953125,
+      "crop_fraction": 0.04248046875,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 6,
+      "weed_fraction": 0.9375,
+      "crop_fraction": 0.0625,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 7,
+      "weed_fraction": 0.9388020634651184,
+      "crop_fraction": 0.06119793653488159,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 8,
+      "weed_fraction": 0.5753580927848816,
+      "crop_fraction": 0.4246419072151184,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02472,
+      "budget_limited": false
+    },
+    {
+      "row": 8,
+      "col": 9,
+      "weed_fraction": 0.892578125,
+      "crop_fraction": 0.107421875,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 0,
+      "weed_fraction": 0.7900390625,
+      "crop_fraction": 0.2099609375,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 1,
+      "weed_fraction": 0.9402669072151184,
+      "crop_fraction": 0.05973309278488159,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 2,
+      "weed_fraction": 0.4347330629825592,
+      "crop_fraction": 0.5652669370174408,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.02972,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 3,
+      "weed_fraction": 0.1212565079331398,
+      "crop_fraction": 0.8787434920668602,
+      "final_class": 3,
+      "final_label": "HIGH_SPRAY",
+      "allocated_dose_l": 0.08551,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 4,
+      "weed_fraction": 0.4700520932674408,
+      "crop_fraction": 0.5299479067325592,
+      "final_class": 1,
+      "final_label": "LOW_SPRAY",
+      "allocated_dose_l": 0.03086,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 5,
+      "weed_fraction": 0.3523763120174408,
+      "crop_fraction": 0.6476236879825592,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05559,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 6,
+      "weed_fraction": 0.36669921875,
+      "crop_fraction": 0.63330078125,
+      "final_class": 2,
+      "final_label": "MEDIUM_SPRAY",
+      "allocated_dose_l": 0.05546,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 7,
+      "weed_fraction": 0.8167317509651184,
+      "crop_fraction": 0.1832682490348816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 8,
+      "weed_fraction": 0.98876953125,
+      "crop_fraction": 0.01123046875,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    },
+    {
+      "row": 9,
+      "col": 9,
+      "weed_fraction": 0.8592122197151184,
+      "crop_fraction": 0.1407877802848816,
+      "final_class": 0,
+      "final_label": "NO_SPRAY",
+      "allocated_dose_l": 0.0,
+      "budget_limited": false
+    }
+  ],
+  "run_id": "37e42ee0ef2f46ee98c0c35a5b82c0ae",
+  "prescribed_pesticide_l": 10.0,
+  "effective_budget_l": 10.0,
+  "remaining_in_tank_l": 6.7872,
+  "download_urls": {
+    "spray_map_png": "/runs/37e42ee0ef2f46ee98c0c35a5b82c0ae/spray_map.png",
+    "spray_grid_csv": "/runs/37e42ee0ef2f46ee98c0c35a5b82c0ae/spray_grid.csv",
+    "spray_plan_json": "/runs/37e42ee0ef2f46ee98c0c35a5b82c0ae/spray_plan.json"
+  }
+}

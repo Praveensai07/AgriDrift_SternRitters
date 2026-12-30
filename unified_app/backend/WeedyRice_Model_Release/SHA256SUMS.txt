@@ -1,0 +1,1 @@
+ddbbfbba38cc148530e0ebf9355c2c268d614fdc5ad1c89384c15f6d7262e072  weights/weedy_rice_unet_v1.pth

@@ -1,0 +1,306 @@
+{
+  "model_id": "WeedyRice-UNet-v1",
+  "task": "weedy-rice pixel segmentation",
+  "positive_class": "weedy_rice",
+  "image_width": 1280,
+  "image_height": 960,
+  "predicted_weedy_rice_pixel_percentage": 20.922,
+  "density_definition": "Each image-space grid cell reports model-predicted weedy-rice pixel share and a simple RGB vegetation-proxy share. The green proxy is not a trained crop class, canopy measurement, or physical ground-area percentage.",
+  "density_grid": {
+    "rows": 5,
+    "columns": 5,
+    "cells": [
+      {
+        "cell_id": "R1C1",
+        "row": 0,
+        "column": 0,
+        "x1": 0,
+        "y1": 0,
+        "x2": 256,
+        "y2": 192,
+        "weedy_rice_pixel_percentage": 2.62,
+        "rgb_vegetation_proxy_percentage": 97.38
+      },
+      {
+        "cell_id": "R1C2",
+        "row": 0,
+        "column": 1,
+        "x1": 256,
+        "y1": 0,
+        "x2": 512,
+        "y2": 192,
+        "weedy_rice_pixel_percentage": 0.03,
+        "rgb_vegetation_proxy_percentage": 99.97
+      },
+      {
+        "cell_id": "R1C3",
+        "row": 0,
+        "column": 2,
+        "x1": 512,
+        "y1": 0,
+        "x2": 768,
+        "y2": 192,
+        "weedy_rice_pixel_percentage": 0.29,
+        "rgb_vegetation_proxy_percentage": 99.71
+      },
+      {
+        "cell_id": "R1C4",
+        "row": 0,
+        "column": 3,
+        "x1": 768,
+        "y1": 0,
+        "x2": 1024,
+        "y2": 192,
+        "weedy_rice_pixel_percentage": 0.14,
+        "rgb_vegetation_proxy_percentage": 99.86
+      },
+      {
+        "cell_id": "R1C5",
+        "row": 0,
+        "column": 4,
+        "x1": 1024,
+        "y1": 0,
+        "x2": 1280,
+        "y2": 192,
+        "weedy_rice_pixel_percentage": 8.14,
+        "rgb_vegetation_proxy_percentage": 91.84
+      },
+      {
+        "cell_id": "R2C1",
+        "row": 1,
+        "column": 0,
+        "x1": 0,
+        "y1": 192,
+        "x2": 256,
+        "y2": 384,
+        "weedy_rice_pixel_percentage": 0.33,
+        "rgb_vegetation_proxy_percentage": 99.67
+      },
+      {
+        "cell_id": "R2C2",
+        "row": 1,
+        "column": 1,
+        "x1": 256,
+        "y1": 192,
+        "x2": 512,
+        "y2": 384,
+        "weedy_rice_pixel_percentage": 0.0,
+        "rgb_vegetation_proxy_percentage": 100.0
+      },
+      {
+        "cell_id": "R2C3",
+        "row": 1,
+        "column": 2,
+        "x1": 512,
+        "y1": 192,
+        "x2": 768,
+        "y2": 384,
+        "weedy_rice_pixel_percentage": 15.84,
+        "rgb_vegetation_proxy_percentage": 84.15
+      },
+      {
+        "cell_id": "R2C4",
+        "row": 1,
+        "column": 3,
+        "x1": 768,
+        "y1": 192,
+        "x2": 1024,
+        "y2": 384,
+        "weedy_rice_pixel_percentage": 48.74,
+        "rgb_vegetation_proxy_percentage": 51.26
+      },
+      {
+        "cell_id": "R2C5",
+        "row": 1,
+        "column": 4,
+        "x1": 1024,
+        "y1": 192,
+        "x2": 1280,
+        "y2": 384,
+        "weedy_rice_pixel_percentage": 12.26,
+        "rgb_vegetation_proxy_percentage": 87.74
+      },
+      {
+        "cell_id": "R3C1",
+        "row": 2,
+        "column": 0,
+        "x1": 0,
+        "y1": 384,
+        "x2": 256,
+        "y2": 576,
+        "weedy_rice_pixel_percentage": 0.0,
+        "rgb_vegetation_proxy_percentage": 100.0
+      },
+      {
+        "cell_id": "R3C2",
+        "row": 2,
+        "column": 1,
+        "x1": 256,
+        "y1": 384,
+        "x2": 512,
+        "y2": 576,
+        "weedy_rice_pixel_percentage": 0.0,
+        "rgb_vegetation_proxy_percentage": 100.0
+      },
+      {
+        "cell_id": "R3C3",
+        "row": 2,
+        "column": 2,
+        "x1": 512,
+        "y1": 384,
+        "x2": 768,
+        "y2": 576,
+        "weedy_rice_pixel_percentage": 32.48,
+        "rgb_vegetation_proxy_percentage": 67.51
+      },
+      {
+        "cell_id": "R3C4",
+        "row": 2,
+        "column": 3,
+        "x1": 768,
+        "y1": 384,
+        "x2": 1024,
+        "y2": 576,
+        "weedy_rice_pixel_percentage": 52.39,
+        "rgb_vegetation_proxy_percentage": 47.59
+      },
+      {
+        "cell_id": "R3C5",
+        "row": 2,
+        "column": 4,
+        "x1": 1024,
+        "y1": 384,
+        "x2": 1280,
+        "y2": 576,
+        "weedy_rice_pixel_percentage": 4.74,
+        "rgb_vegetation_proxy_percentage": 95.26
+      },
+      {
+        "cell_id": "R4C1",
+        "row": 3,
+        "column": 0,
+        "x1": 0,
+        "y1": 576,
+        "x2": 256,
+        "y2": 768,
+        "weedy_rice_pixel_percentage": 5.89,
+        "rgb_vegetation_proxy_percentage": 94.11
+      },
+      {
+        "cell_id": "R4C2",
+        "row": 3,
+        "column": 1,
+        "x1": 256,
+        "y1": 576,
+        "x2": 512,
+        "y2": 768,
+        "weedy_rice_pixel_percentage": 6.21,
+        "rgb_vegetation_proxy_percentage": 93.79
+      },
+      {
+        "cell_id": "R4C3",
+        "row": 3,
+        "column": 2,
+        "x1": 512,
+        "y1": 576,
+        "x2": 768,
+        "y2": 768,
+        "weedy_rice_pixel_percentage": 65.07,
+        "rgb_vegetation_proxy_percentage": 34.93
+      },
+      {
+        "cell_id": "R4C4",
+        "row": 3,
+        "column": 3,
+        "x1": 768,
+        "y1": 576,
+        "x2": 1024,
+        "y2": 768,
+        "weedy_rice_pixel_percentage": 43.25,
+        "rgb_vegetation_proxy_percentage": 56.75
+      },
+      {
+        "cell_id": "R4C5",
+        "row": 3,
+        "column": 4,
+        "x1": 1024,
+        "y1": 576,
+        "x2": 1280,
+        "y2": 768,
+        "weedy_rice_pixel_percentage": 54.58,
+        "rgb_vegetation_proxy_percentage": 45.42
+      },
+      {
+        "cell_id": "R5C1",
+        "row": 4,
+        "column": 0,
+        "x1": 0,
+        "y1": 768,
+        "x2": 256,
+        "y2": 960,
+        "weedy_rice_pixel_percentage": 9.18,
+        "rgb_vegetation_proxy_percentage": 90.82
+      },
+      {
+        "cell_id": "R5C2",
+        "row": 4,
+        "column": 1,
+        "x1": 256,
+        "y1": 768,
+        "x2": 512,
+        "y2": 960,
+        "weedy_rice_pixel_percentage": 3.49,
+        "rgb_vegetation_proxy_percentage": 96.51
+      },
+      {
+        "cell_id": "R5C3",
+        "row": 4,
+        "column": 2,
+        "x1": 512,
+        "y1": 768,
+        "x2": 768,
+        "y2": 960,
+        "weedy_rice_pixel_percentage": 16.69,
+        "rgb_vegetation_proxy_percentage": 83.31
+      },
+      {
+        "cell_id": "R5C4",
+        "row": 4,
+        "column": 3,
+        "x1": 768,
+        "y1": 768,
+        "x2": 1024,
+        "y2": 960,
+        "weedy_rice_pixel_percentage": 66.11,
+        "rgb_vegetation_proxy_percentage": 33.89
+      },
+      {
+        "cell_id": "R5C5",
+        "row": 4,
+        "column": 4,
+        "x1": 1024,
+        "y1": 768,
+        "x2": 1280,
+        "y2": 960,
+        "weedy_rice_pixel_percentage": 74.55,
+        "rgb_vegetation_proxy_percentage": 25.45
+      }
+    ]
+  },
+  "artifacts": {
+    "mask": "/runs/dd605201f8854db7a1070eb62e4de7c5/weedy_rice_mask.png",
+    "density_grid": "/runs/dd605201f8854db7a1070eb62e4de7c5/weedy_rice_density_grid.png"
+  },
+  "mask_legend": {
+    "white": "predicted weedy rice",
+    "black": "not predicted as weedy rice"
+  },
+  "density_legend": {
+    "red": "predicted weedy rice",
+    "green": "RGB vegetation proxy; stronger green means higher proxy share in that cell"
+  },
+  "description": "Output 1 is a black-and-white binary weedy-rice prediction mask. Output 2 overlays model-predicted weeds in red and an RGB vegetation proxy in green; green does not confirm ordinary crop plants.",
+  "run_id": "dd605201f8854db7a1070eb62e4de7c5",
+  "input_filename": "DJI_DateTime_2024_06_02_13_52_0200_lat_10.3045433_lon_105.2622216_alt_20.046m.JPG.jpeg",
+  "created_at_utc": "2026-12-30T16:06:13.811198+00:00"
+}

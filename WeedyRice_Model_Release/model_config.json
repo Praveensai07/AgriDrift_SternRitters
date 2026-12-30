@@ -1,0 +1,15 @@
+{
+  "model_id": "WeedyRice-UNet-v1",
+  "architecture": "compact U-Net",
+  "in_channels": 3,
+  "num_classes": 2,
+  "base_channels": 8,
+  "image_size": 128,
+  "class_mapping": {
+    "0": "non_weedy_rice",
+    "1": "weedy_rice"
+  },
+  "checkpoint_epoch": 8,
+  "test_weedy_rice_iou": 0.6829089262753518,
+  "test_pixel_accuracy": 0.7673972434843117
+}

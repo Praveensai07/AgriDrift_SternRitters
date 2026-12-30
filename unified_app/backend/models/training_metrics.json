@@ -1,0 +1,51 @@
+{
+  "n_runs": 80,
+  "n_samples": 8000,
+  "classifier": {
+    "accuracy": 0.9925,
+    "macro_f1": 0.9788,
+    "per_class": {
+      "NO_SPRAY": {
+        "precision": 0.9974874371859297,
+        "recall": 0.9900249376558603,
+        "f1-score": 0.9937421777221527,
+        "support": 401.0
+      },
+      "LOW_SPRAY": {
+        "precision": 0.9523809523809523,
+        "recall": 0.975609756097561,
+        "f1-score": 0.963855421686747,
+        "support": 82.0
+      },
+      "MEDIUM_SPRAY": {
+        "precision": 0.9659090909090909,
+        "recall": 0.9550561797752809,
+        "f1-score": 0.96045197740113,
+        "support": 89.0
+      },
+      "HIGH_SPRAY": {
+        "precision": 0.996116504854369,
+        "recall": 0.9980544747081712,
+        "f1-score": 0.9970845481049563,
+        "support": 1028.0
+      },
+      "accuracy": 0.9925,
+      "macro avg": {
+        "precision": 0.9779734963325855,
+        "recall": 0.9796863370592184,
+        "f1-score": 0.9787835312287465,
+        "support": 1600.0
+      },
+      "weighted avg": {
+        "precision": 0.9925383603049976,
+        "recall": 0.9925,
+        "f1-score": 0.9925061870534325,
+        "support": 1600.0
+      }
+    }
+  },
+  "regressor": {
+    "mae_liters_per_cell": 0.00038,
+    "r2": 0.9972
+  }
+}

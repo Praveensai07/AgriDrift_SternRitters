@@ -1,0 +1,74 @@
+{
+  "model_name": "AgriDrift-RF-DualRegressor",
+  "model_version": "1.1.0-deposition-aware",
+  "model_mode": "DEMO",
+  "data_source": "SYNTHETIC_DEMO_PHYSICS_V2_DEPOSITION_AWARE",
+  "is_synthetic_demo": true,
+  "disclaimer": "DEMO model trained on synthetic deposition-aware physics targets. It validates the ML pipeline only; it is not field-measured pesticide accuracy.",
+  "trained_at_utc": "2026-12-30T17:30:38.656805+00:00",
+  "sklearn_version": "1.10.0",
+  "dataset_stats": {
+    "raw_rows": 1800,
+    "clean_rows": 1800,
+    "dropped_rows": 0,
+    "data_source": "SYNTHETIC_DEMO_PHYSICS_V2_DEPOSITION_AWARE",
+    "train_rows": 1440,
+    "test_rows": 360,
+    "split_strategy": "random_holdout_80_20_no_leakage",
+    "dataset_file": "demo_synthetic_training_data.csv"
+  },
+  "features": {
+    "numeric": [
+      "wind_speed_ms",
+      "wind_dir_sin",
+      "wind_dir_cos",
+      "drone_height_m",
+      "drone_speed_ms",
+      "humidity_pct"
+    ],
+    "categorical": [
+      "nozzle_type",
+      "crop_type",
+      "growth_stage"
+    ],
+    "targets": [
+      "spray_angle_deg",
+      "spray_pressure_bar"
+    ]
+  },
+  "training_bounds": {
+    "wind_speed_ms": {
+      "min": 0.002,
+      "max": 11.998,
+      "mean": 6.001,
+      "std": 3.524
+    },
+    "drone_height_m": {
+      "min": 1.0,
+      "max": 10.0,
+      "mean": 5.494,
+      "std": 2.651
+    },
+    "drone_speed_ms": {
+      "min": 0.5,
+      "max": 8.0,
+      "mean": 4.122,
+      "std": 2.142
+    },
+    "humidity_pct": {
+      "min": 20.1,
+      "max": 94.9,
+      "mean": 57.672,
+      "std": 20.812
+    }
+  },
+  "metrics": {
+    "random_forest": null,
+    "xgboost_comparison": null,
+    "xgboost_available": false
+  },
+  "notes": {
+    "humidity_policy": "Humidity is included as a logged feature but does NOT directly alter predicted pressure in DEMO mode; it acts in the D^2-law evaporation simulation.",
+    "paddy_unet_integration": "Pre-flight 4-class paddy U-Net (paddy_segmentation_model1) is currently training-pending and decoupled from this spray-controller regressor."
+  }
+}
