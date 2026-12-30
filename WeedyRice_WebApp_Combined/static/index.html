@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382f">
+  <title>AgriDrift Field Analyzer | Sternritters</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Sternritters home">
+      <span class="brand-mark">S</span><span>STERNRITTERS<span class="brand-sub">AGRI VISION</span></span>
+    </a>
+    <span class="model-chip"><span class="status-dot"></span> WeedyRice-UNet-v1 + SprayPlanner-RF</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">RGB FIELD IMAGE ANALYSIS &amp; SPRAY PLANNING</div>
+      <h1>See where weedy rice appears, then plan the spray.</h1>
+      <p>Upload a field image to generate the weed mask and density grid, then run the spray planner with your drone tank inputs.</p>
+    </section>
+
+    <section class="workspace">
+      <form id="upload-form" class="upload-card">
+        <div class="card-heading">
+          <div><div class="step">01 / IMAGE</div><h2>Choose a field image</h2></div>
+          <span class="file-type">JPG · PNG · TIFF</span>
+        </div>
+        <label id="drop-zone" class="drop-zone" for="image-input">
+          <input id="image-input" name="image" type="file" accept="image/jpeg,image/png,image/tiff,.tif,.tiff" required>
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong id="file-title">Drop an image here</strong>
+          <span id="file-detail">or click to browse · maximum 25 MB</span>
+        </label>
+        <div id="preview-wrap" class="preview-wrap hidden">
+          <img id="source-preview" alt="Selected field image preview">
+          <div><strong id="preview-name"></strong><span id="preview-size"></span></div>
+          <button id="clear-file" class="clear-button" type="button" aria-label="Remove selected image">×</button>
+        </div>
+        <button id="analyze-button" class="primary-button" type="submit"><span>Analyze image</span><span aria-hidden="true">→</span></button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="info-card">
+        <div class="step">MODEL SCOPE</div>
+        <h2>What this pipeline does</h2>
+        <p><strong>Model 1</strong> marks <strong>weedy-rice pixels</strong> from RGB labels. <strong>Model 2</strong> uses that output plus your drone tank levels to prioritize where to spray.</p>
+        <div class="scope-note"><span class="note-icon">i</span><span>Model 1 does not segment all paddy plants. Unmarked pixels can include normal rice, soil, water, or other background.</span></div>
+        <div class="metric-row"><span>Held-out weedy-rice IoU</span><strong>68.29%</strong></div>
+        <div class="metric-row"><span>Held-out pixel accuracy</span><strong>76.74%</strong></div>
+        <span class="metric-footnote">Model 1 evaluation on a separate survey date. Model 2 runs immediately after Model 1 finishes.</span>
+      </aside>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="results-heading">
+        <div><div class="step">02 / MODEL 1 RESULTS</div><h2>Image analysis</h2><p id="result-summary"></p></div>
+        <button id="new-analysis" class="secondary-button" type="button">Analyze another image</button>
+      </div>
+      <div class="result-grid">
+        <article class="result-card">
+          <div class="result-card-head"><div><span class="result-index">OUTPUT 01</span><h3>Weedy-rice mask</h3></div><a id="mask-download" class="download-link" download>Download PNG ↓</a></div>
+          <div class="image-stage mask-stage"><img id="mask-image" alt="Binary weedy-rice prediction mask"></div>
+          <div class="legend"><span class="legend-swatch positive"></span> White: predicted weedy rice <span class="legend-swatch negative"></span> Black: not predicted</div>
+        </article>
+        <article class="result-card">
+          <div class="result-card-head"><div><span class="result-index">OUTPUT 02</span><h3>Weed and vegetation view</h3></div><a id="grid-download" class="download-link" download>Download PNG ↓</a></div>
+          <div class="image-stage"><img id="grid-image" alt="Field image with predicted weedy rice in red, RGB vegetation proxy in green, and grid percentages"></div>
+          <div class="legend"><span class="legend-swatch positive"></span> Predicted weedy rice <span class="legend-swatch vegetation"></span> RGB vegetation proxy; deeper green means more proxy pixels</div>
+        </article>
+      </div>
+      <div class="coverage-detail">
+        <div><span class="result-index">PREDICTED WEED COVERAGE</span><strong id="overall-coverage">—</strong></div>
+        <p>Each grid cell shows <b>G</b> RGB vegetation-proxy share and <b>R</b> model-predicted weedy-rice share. Use the panel below to run the Spray Planner model using these outputs.</p>
+      </div>
+
+      <!-- MODEL 2: RUN NEXT MODEL PANEL -->
+      <div id="next-model-panel" class="spray-card">
+        <div class="results-heading spray-heading">
+          <div>
+            <div class="step">03 / NEXT MODEL</div>
+            <h2>AgriDrift Spray Planner</h2>
+            <p>Uses Model 1's mask, density grid, and results together with your prescribed pesticide per acre. The tank is fixed at 16 L.</p>
+          </div>
+        </div>
+        <form id="spray-form" class="spray-form">
+          <div class="spray-inputs">
+            <label>
+              <span>Prescribed pesticide per acre (L)</span>
+              <input id="prescribed-pesticide" type="number" step="0.5" min="0" value="10" required>
+            </label>
+            <label>
+              <span>Available pesticide in tank (L · max 16 L)</span>
+              <input id="available-pesticide" type="number" step="0.5" min="0" max="16" value="10" required>
+            </label>
+          </div>
+          <button id="run-next-model-btn" class="primary-button spray-btn" type="submit">
+            <span>Run next model</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p id="spray-status" class="status" role="status" aria-live="polite"></p>
+
+        <div id="spray-results" class="spray-results hidden">
+          <div class="result-grid">
+            <article class="result-card">
+              <div class="result-card-head">
+                <div><span class="result-index">SPRAY MAP</span><h3>Grid priority heatmap</h3></div>
+                <a id="spray-map-download" class="download-link" download>Download PNG ↓</a>
+              </div>
+              <div class="image-stage"><img id="spray-map-image" alt="Predicted spray priority heatmap"></div>
+            </article>
+            <article class="result-card spray-summary-card">
+              <span class="result-index">TANK ALLOCATION SUMMARY</span>
+              <h3>Predicted spray distribution</h3>
+              <div class="metric-row"><span>Allocated pesticide</span><strong id="spray-allocated">—</strong></div>
+              <div class="metric-row"><span>Remaining in tank</span><strong id="spray-remaining">—</strong></div>
+              <div class="metric-row"><span>HIGH_SPRAY (Full crop)</span><strong id="zone-high">—</strong></div>
+              <div class="metric-row"><span>MEDIUM_SPRAY (Mixed)</span><strong id="zone-medium">—</strong></div>
+              <div class="metric-row"><span>LOW_SPRAY (Weedy)</span><strong id="zone-low">—</strong></div>
+              <div class="metric-row"><span>NO_SPRAY (Heavy weed / saved)</span><strong id="zone-no">—</strong></div>
+              <div class="spray-downloads">
+                <a id="spray-csv-download" class="secondary-button" download>Download CSV ↓</a>
+                <a id="spray-json-download" class="secondary-button" download>Download JSON ↓</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow-note">
+      <div class="note-icon">i</div>
+      <p><strong>Research prototype note.</strong> Spray priorities follow your configured rule (more spray on clean crop, less or no spray on weedy zones) constrained by the fixed 16 L tank and prescribed pesticide per acre. Verify against product-label and agronomic guidelines before real field spraying.</p>
+    </section>
+  </main>
+
+  <footer><span>STERNRITTERS · AGRIDRIFT PIPELINE</span><span>Local research interface</span></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
