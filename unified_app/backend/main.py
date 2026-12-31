@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.pipeline_routes import router as pipeline_router
 from api.routes import router as simulator_router
@@ -78,3 +80,20 @@ def root():
         },
         "disclaimer": "Simulation / DEMO prototype only — no real drone actuator commands issued.",
     }
+
+
+DIST_DIR = Path(__file__).resolve().parent / "static_dist"
+
+if DIST_DIR.is_dir():
+    assets_dir = DIST_DIR / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def spa_fallback(full_path: str):
+        file_path = (DIST_DIR / full_path).resolve()
+        if not file_path.is_relative_to(DIST_DIR):
+            raise HTTPException(status_code=404, detail="Not found")
+        if file_path.is_file():
+            return FileResponse(file_path)
+        return FileResponse(DIST_DIR / "index.html")
