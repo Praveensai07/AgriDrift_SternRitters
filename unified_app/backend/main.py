@@ -2,11 +2,11 @@
 AgriDrift AI — Unified FastAPI Application Entry Point.
 
 Serves:
-  - Model 1: WeedyRice-UNet-v1  (POST /api/predict)
-  - Model 2: SprayPlanner-RF    (POST /api/spray-plan)
-  - Run history & artifacts     (GET /api/runs, GET /runs/{run_id}/{filename})
-  - 3D Simulator Drift ML API   (/predict, /model/info, /nozzles, /safety-check, /simulation/*)
-  - Combined health endpoint    (GET /health)
+- Model 1: WeedyRice-UNet-v1  (POST /api/predict)
+- Model 2: SprayPlanner-RF    (POST /api/spray-plan)
+- Run history & artifacts     (GET /api/runs, GET /runs/{run_id}/{filename})
+- 3D Simulator Drift ML API   (/predict, /model/info, /nozzles, /safety-check, /simulation/*)
+- Combined health endpoint    (GET /health)
 
 Run locally:
     uvicorn main:app --host 127.0.0.1 --port 8000
@@ -63,9 +63,11 @@ async def global_json_exception_handler(_request: Request, exc: Exception):
 app.include_router(simulator_router)
 app.include_router(pipeline_router)
 
+DIST_DIR = (Path(__file__).resolve().parent / "static_dist").resolve()
 
-@app.get("/")
-def root():
+
+@app.get("/api")
+def api_info():
     return {
         "name": "AgriDrift AI Unified API",
         "docs": "/docs",
@@ -82,7 +84,13 @@ def root():
     }
 
 
-DIST_DIR = Path(__file__).resolve().parent / "static_dist"
+@app.get("/")
+def root():
+    index_file = DIST_DIR / "index.html"
+    if index_file.is_file():
+        return FileResponse(index_file)
+    return api_info()
+
 
 if DIST_DIR.is_dir():
     assets_dir = DIST_DIR / "assets"
